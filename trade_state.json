@@ -1,9 +1,9 @@
 {
-  "isActive": true,
-  "side": "sell",
-  "entryPrice": 1693.4,
-  "initialSL": 1704.1693350667604,
-  "currentSL": 1704.1693350667604,
-  "size": 2,
+  "isActive": false,
+  "side": null,
+  "entryPrice": 0,
+  "initialSL": 0,
+  "currentSL": 0,
+  "size": 0,
   "takeProfitLevel": 0
 }
