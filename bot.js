@@ -41,9 +41,11 @@ async function getIndicators() {
     
     const currEmaS = emaShort[emaShort.length - 1];
     const prevEmaS = emaShort[emaShort.length - 2];
+    const emaS_lookback = emaShort[emaShort.length - 6];
     
     const currEmaL = emaLong[emaLong.length - 1];
     const prevEmaL = emaLong[emaLong.length - 2];
+    const emaL_lookback = emaLong[emaLong.length - 6];
     
     const currMacro = emaMacro[emaMacro.length - 1];
     
@@ -65,8 +67,8 @@ async function getIndicators() {
 
     return {
         currPrice, 
-        currEmaS, prevEmaS, 
-        currEmaL, prevEmaL, 
+        currEmaS, prevEmaS, emaS_lookback,
+        currEmaL, prevEmaL, emaL_lookback,
         currMacro,
         currVol, avgVol, 
         prevVol, prevAvgVol,
@@ -130,6 +132,21 @@ async function checkEntrySignals() {
     const brokeHigh = ind.currPrice > ind.prevHigh;
     const isBuyRejection = config.USE_PULLBACK_ENTRIES && isUptrend && touchedEmaBuy && closedGreen && brokeHigh;
     
+    // Slope check over 5 bars to ensure strong direction (~30 degrees equivalent)
+    let isSlopeUp = false;
+    let isSlopeDown = false;
+    let slopeShort = 0;
+    let slopeLong = 0;
+
+    if (ind.emaS_lookback && ind.emaL_lookback && ind.currATR) {
+        slopeShort = (ind.currEmaS - ind.emaS_lookback) / ind.currATR;
+        slopeLong = (ind.currEmaL - ind.emaL_lookback) / ind.currATR;
+        
+        const slopeThreshold = 0.15; // Requires minimum 0.15 ATR movement over 5 bars
+        isSlopeUp = slopeShort > slopeThreshold && slopeLong > slopeThreshold;
+        isSlopeDown = slopeShort < -slopeThreshold && slopeLong < -slopeThreshold;
+    }
+
     // Filters
     // We use prevVol (last closed candle) because currVol is currently forming and will always be artificially low
     const isHighVolume = ind.prevVol > ind.prevAvgVol;
@@ -143,6 +160,7 @@ async function checkEntrySignals() {
     console.log(`💰 Price   : $${ind.currPrice}`);
     const macroStatus = config.USE_MACRO_FILTER ? "ON" : "OFF";
     console.log(`📈 EMAs    : Short(${ind.currEmaS.toFixed(2)}) | Long(${ind.currEmaL.toFixed(2)}) | Macro 200(${ind.currMacro.toFixed(2)}) [Filter: ${macroStatus}]`);
+    console.log(`📐 Slopes  : Short(${slopeShort.toFixed(2)}) | Long(${slopeLong.toFixed(2)}) [Threshold: ±0.15]`);
     
     // Log the closed volume to accurately show the momentum
     console.log(`📊 Last Vol: ${ind.prevVol.toFixed(2)} ${isHighVolume ? '✅' : '❌'} (Avg: ${ind.prevAvgVol.toFixed(2)})`);
@@ -163,8 +181,9 @@ async function checkEntrySignals() {
         if (!isHighVolume) console.log(`   ❌ Volume too low.`);
         if (!isMacroValidBuy) console.log(`   ❌ Price is below 200 EMA. Against macro trend.`);
         if (!isRsiValidBuy) console.log(`   ❌ RSI is Overbought (${ind.currRSI.toFixed(2)} > ${config.RSI_OVERBOUGHT}).`);
+        if (!isSlopeUp) console.log(`   ❌ EMA slope is not strong enough upward (${slopeShort.toFixed(2)} / ${slopeLong.toFixed(2)}).`);
         
-        if (isHighVolume && isMacroValidBuy && isRsiValidBuy) {
+        if (isHighVolume && isMacroValidBuy && isRsiValidBuy && isSlopeUp) {
             console.log(`🟢 Valid BUY Signal (${signalName} + All Filters Passed)`);
             
             if (state.isActive && state.side === "sell") {
@@ -188,8 +207,9 @@ async function checkEntrySignals() {
         if (!isHighVolume) console.log(`   ❌ Volume too low.`);
         if (!isMacroValidSell) console.log(`   ❌ Price is above 200 EMA. Against macro trend.`);
         if (!isRsiValidSell) console.log(`   ❌ RSI is Oversold (${ind.currRSI.toFixed(2)} < ${config.RSI_OVERSOLD}).`);
+        if (!isSlopeDown) console.log(`   ❌ EMA slope is not strong enough downward (${slopeShort.toFixed(2)} / ${slopeLong.toFixed(2)}).`);
         
-        if (isHighVolume && isMacroValidSell && isRsiValidSell) {
+        if (isHighVolume && isMacroValidSell && isRsiValidSell && isSlopeDown) {
             console.log(`🔴 Valid SELL Signal (${signalName} + All Filters Passed)`);
             
             if (state.isActive && state.side === "buy") {

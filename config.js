@@ -23,7 +23,7 @@ module.exports = {
     
     // Risk & Momentum Parameters
     ATR_PERIOD: 14,
-    ATR_MULTIPLIER: 1.5, // Stop loss distance
+    ATR_MULTIPLIER: 2.5, // Stop loss distance
     RSI_PERIOD: 14,
     RSI_OVERBOUGHT: 70, // Don't buy above this
     RSI_OVERSOLD: 30, // Don't sell below this
