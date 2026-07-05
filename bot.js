@@ -1,8 +1,29 @@
+const fs = require("fs");
+const path = require("path");
 const { EMA, SMA, ATR, RSI } = require("technicalindicators");
 const config = require("./config");
 const api = require("./api");
 const stateMgr = require("./state");
 const { sendAlert } = require("./notifier");
+
+const historyFile = path.join(__dirname, "trade_history.json");
+
+function logTradeEvent(event) {
+    try {
+        let history = [];
+        if (fs.existsSync(historyFile)) {
+            const fileData = fs.readFileSync(historyFile, "utf8");
+            history = JSON.parse(fileData || "[]");
+        }
+        history.push({
+            timestamp: new Date().toISOString(),
+            ...event
+        });
+        fs.writeFileSync(historyFile, JSON.stringify(history, null, 2));
+    } catch (err) {
+        console.error("Error writing trade history log:", err.message);
+    }
+}
 
 let isRunning = false;
 
@@ -81,14 +102,16 @@ async function calculateSize(entryPrice) {
     if (config.SIZING_MODE === "fixed") {
         return config.FIXED_SIZE;
     } else {
+        const multiplier = config.SYMBOL === "BTCUSD" ? 0.001 : 0.01;
         const balance = await api.getWalletBalance();
         const usableMargin = balance * (config.DYNAMIC_PCT / 100);
-        let size = Math.floor(usableMargin / entryPrice);
+        const contractValue = entryPrice * multiplier;
+        let size = Math.floor(usableMargin / contractValue);
         return size > 0 ? size : 1;
     }
 }
 
-async function executeTrade(side, price, slPrice) {
+async function executeTrade(side, price, slPrice, signalName) {
     const size = await calculateSize(price);
     sendAlert(`Executing ${side.toUpperCase()} order. Size: ${size}, Price: ${price}, SL: ${slPrice.toFixed(2)}`);
     
@@ -105,8 +128,30 @@ async function executeTrade(side, price, slPrice) {
             takeProfitLevel: 0
         });
         console.log("Trade state updated and saved.");
+
+        logTradeEvent({
+            type: "entry_success",
+            symbol: config.SYMBOL,
+            side: side,
+            price: price,
+            size: size,
+            sl: slPrice,
+            signal: signalName
+        });
     } catch (err) {
-        sendAlert(`Failed to place ${side} order: ${err.message}`);
+        const errMsg = err.message;
+        sendAlert(`Failed to place ${side} order: ${errMsg}`);
+
+        logTradeEvent({
+            type: "entry_error",
+            symbol: config.SYMBOL,
+            side: side,
+            price: price,
+            size: size,
+            sl: slPrice,
+            signal: signalName,
+            error: errMsg
+        });
     }
 }
 
@@ -167,10 +212,12 @@ async function checkEntrySignals() {
     console.log(`⚡ RSI     : ${ind.currRSI.toFixed(2)} (Buy < ${config.RSI_OVERBOUGHT}, Sell > ${config.RSI_OVERSOLD})`);
     console.log(`📏 ATR     : ${ind.currATR.toFixed(2)} (SL Distance: ${(ind.currATR * config.ATR_MULTIPLIER).toFixed(2)})`);
     
-    if (ind.currEmaS > ind.currEmaL) {
-        console.log(`🔍 Status  : MICRO UPTREND (Short EMA > Long EMA).`);
-    } else {
-        console.log(`🔍 Status  : MICRO DOWNTREND (Short EMA < Long EMA).`);
+    if (config.USE_MACRO_FILTER) {
+        if (ind.currEmaS > ind.currEmaL) {
+            console.log(`🔍 Status  : MICRO UPTREND (Short EMA > Long EMA).`);
+        } else {
+            console.log(`🔍 Status  : MICRO DOWNTREND (Short EMA < Long EMA).`);
+        }
     }
     console.log(`-----------------------------------`);
     
@@ -190,11 +237,18 @@ async function checkEntrySignals() {
                 console.log("Closing existing SELL position due to reversal...");
                 await api.placeOrder(config.PRODUCT_ID, "buy", state.size, "market_order");
                 stateMgr.clearState();
+                logTradeEvent({
+                    type: "close_reversal",
+                    symbol: config.SYMBOL,
+                    side: "sell",
+                    price: ind.currPrice,
+                    size: state.size
+                });
             }
             
             if (!state.isActive || state.side === "sell") {
                 const buySL = ind.currPrice - (ind.currATR * config.ATR_MULTIPLIER);
-                await executeTrade("buy", ind.currPrice, buySL);
+                await executeTrade("buy", ind.currPrice, buySL, signalName);
             } else {
                 console.log("Already in a BUY position, ignoring.");
             }
@@ -216,11 +270,18 @@ async function checkEntrySignals() {
                 console.log("Closing existing BUY position due to reversal...");
                 await api.placeOrder(config.PRODUCT_ID, "sell", state.size, "market_order");
                 stateMgr.clearState();
+                logTradeEvent({
+                    type: "close_reversal",
+                    symbol: config.SYMBOL,
+                    side: "buy",
+                    price: ind.currPrice,
+                    size: state.size
+                });
             }
     
             if (!state.isActive || state.side === "buy") {
                 const sellSL = ind.currPrice + (ind.currATR * config.ATR_MULTIPLIER);
-                await executeTrade("sell", ind.currPrice, sellSL);
+                await executeTrade("sell", ind.currPrice, sellSL, signalName);
             } else {
                 console.log("Already in a SELL position, ignoring.");
             }
@@ -242,6 +303,14 @@ async function manageOpenPositions() {
         sendAlert(`🚨 Stop Loss Hit for BUY position at ${currPrice}`);
         await api.placeOrder(config.PRODUCT_ID, "sell", state.size, "market_order");
         stateMgr.clearState();
+        logTradeEvent({
+            type: "close_sl",
+            symbol: config.SYMBOL,
+            side: "buy",
+            entryPrice: state.entryPrice,
+            exitPrice: currPrice,
+            size: state.size
+        });
         return;
     }
     
@@ -249,29 +318,74 @@ async function manageOpenPositions() {
         sendAlert(`🚨 Stop Loss Hit for SELL position at ${currPrice}`);
         await api.placeOrder(config.PRODUCT_ID, "buy", state.size, "market_order");
         stateMgr.clearState();
+        logTradeEvent({
+            type: "close_sl",
+            symbol: config.SYMBOL,
+            side: "sell",
+            entryPrice: state.entryPrice,
+            exitPrice: currPrice,
+            size: state.size
+        });
         return;
     }
 
-    // Trailing Stop Logic (1:2 to 1:1, then step trailing)
+    // Trailing Stop / Fixed Take Profit logic
     const risk = Math.abs(state.entryPrice - state.initialSL);
     
-    if (state.side === "buy") {
-        const profitR = (currPrice - state.entryPrice) / risk;
-        const targetLevel = Math.floor(profitR);
-        
-        if (targetLevel >= 2 && targetLevel > state.takeProfitLevel) {
-            const newSL = state.entryPrice + (targetLevel - 1) * risk;
-            sendAlert(`Trailing SL moved up to ${newSL.toFixed(2)} (Profit reached ${targetLevel}R)`);
-            stateMgr.updateState({ currentSL: newSL, takeProfitLevel: targetLevel });
+    if (config.EXIT_MODE === "fixed") {
+        if (state.side === "buy") {
+            const takeProfitPrice = state.entryPrice + (config.FIXED_RR_RATIO * risk);
+            if (currPrice >= takeProfitPrice) {
+                sendAlert(`🎯 Take Profit Hit for BUY position at ${currPrice} (Target: ${takeProfitPrice.toFixed(2)})`);
+                await api.placeOrder(config.PRODUCT_ID, "sell", state.size, "market_order");
+                stateMgr.clearState();
+                logTradeEvent({
+                    type: "close_tp",
+                    symbol: config.SYMBOL,
+                    side: "buy",
+                    entryPrice: state.entryPrice,
+                    exitPrice: currPrice,
+                    size: state.size
+                });
+                return;
+            }
+        } else if (state.side === "sell") {
+            const takeProfitPrice = state.entryPrice - (config.FIXED_RR_RATIO * risk);
+            if (currPrice <= takeProfitPrice) {
+                sendAlert(`🎯 Take Profit Hit for SELL position at ${currPrice} (Target: ${takeProfitPrice.toFixed(2)})`);
+                await api.placeOrder(config.PRODUCT_ID, "buy", state.size, "market_order");
+                stateMgr.clearState();
+                logTradeEvent({
+                    type: "close_tp",
+                    symbol: config.SYMBOL,
+                    side: "sell",
+                    entryPrice: state.entryPrice,
+                    exitPrice: currPrice,
+                    size: state.size
+                });
+                return;
+            }
         }
-    } else if (state.side === "sell") {
-        const profitR = (state.entryPrice - currPrice) / risk;
-        const targetLevel = Math.floor(profitR);
-        
-        if (targetLevel >= 2 && targetLevel > state.takeProfitLevel) {
-            const newSL = state.entryPrice - (targetLevel - 1) * risk;
-            sendAlert(`Trailing SL moved down to ${newSL.toFixed(2)} (Profit reached ${targetLevel}R)`);
-            stateMgr.updateState({ currentSL: newSL, takeProfitLevel: targetLevel });
+    } else {
+        // Trailing Stop Logic (1:2 to 1:1, then step trailing)
+        if (state.side === "buy") {
+            const profitR = (currPrice - state.entryPrice) / risk;
+            const targetLevel = Math.floor(profitR);
+            
+            if (targetLevel >= 2 && targetLevel > state.takeProfitLevel) {
+                const newSL = state.entryPrice + (targetLevel - 1) * risk;
+                sendAlert(`Trailing SL moved up to ${newSL.toFixed(2)} (Profit reached ${targetLevel}R)`);
+                stateMgr.updateState({ currentSL: newSL, takeProfitLevel: targetLevel });
+            }
+        } else if (state.side === "sell") {
+            const profitR = (state.entryPrice - currPrice) / risk;
+            const targetLevel = Math.floor(profitR);
+            
+            if (targetLevel >= 2 && targetLevel > state.takeProfitLevel) {
+                const newSL = state.entryPrice - (targetLevel - 1) * risk;
+                sendAlert(`Trailing SL moved down to ${newSL.toFixed(2)} (Profit reached ${targetLevel}R)`);
+                stateMgr.updateState({ currentSL: newSL, takeProfitLevel: targetLevel });
+            }
         }
     }
 }

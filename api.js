@@ -29,17 +29,23 @@ async function makeAuthRequest(method, endpoint, data = null) {
     const headers = {
         "api-key": config.API_KEY,
         signature,
-        timestamp,
-        "Content-Type": "application/json"
+        timestamp
     };
 
+    if (method !== "GET" && data) {
+        headers["Content-Type"] = "application/json";
+    }
+
     try {
-        const response = await axios({
+        const axiosConfig = {
             method,
             url: BASE_URL_AUTH + endpoint,
-            headers,
-            data
-        });
+            headers
+        };
+        if (method !== "GET" && data) {
+            axiosConfig.data = data;
+        }
+        const response = await axios(axiosConfig);
         return response.data;
     } catch (error) {
         console.error(`API Error (${method} ${endpoint}):`, error.response?.data || error.message);
@@ -52,8 +58,8 @@ async function getWalletBalance() {
         const res = await makeAuthRequest("GET", "/v2/wallet/balances");
         // Typically returns an array of balances. Find USDT or default margin asset.
         const balances = res.result || [];
-        const usdt = balances.find(b => b.asset_symbol === "USDT");
-        return usdt ? parseFloat(usdt.available_balance) : 0;
+        const walletAsset = balances.find(b => b.asset_symbol === "USD" || b.asset_symbol === "USDT");
+        return walletAsset ? parseFloat(walletAsset.available_balance) : 0;
     } catch (error) {
         console.error("Failed to fetch wallet balance");
         return 0;

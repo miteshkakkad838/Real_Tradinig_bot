@@ -105,7 +105,18 @@ function calculateIndicators(candles) {
     return { aligned, maxOffset };
 }
 
-function runSimulation(aligned, startIndex) {
+function calculateSize(balance, entryPrice, multiplier) {
+    if (config.SIZING_MODE === "fixed") {
+        return config.FIXED_SIZE;
+    } else {
+        const usableMargin = balance * (config.DYNAMIC_PCT / 100);
+        const contractValue = entryPrice * multiplier;
+        let size = Math.floor(usableMargin / contractValue);
+        return size > 0 ? size : 1;
+    }
+}
+
+function runSimulation(aligned, startIndex, multiplier, exitMode) {
     let state = {
         isActive: false,
         side: null, // "buy" or "sell"
@@ -147,40 +158,68 @@ function runSimulation(aligned, startIndex) {
             let exitPrice = 0;
             let exitReason = "";
 
-            if (state.side === "buy") {
-                if (low <= state.currentSL) {
-                    exitPrice = state.currentSL;
-                    exitReason = "Stop Loss";
-                    closedThisBar = true;
-                } else {
-                    const risk = Math.abs(state.entryPrice - state.initialSL);
-                    const profitR = (high - state.entryPrice) / risk;
-                    const targetLevel = Math.floor(profitR);
-                    if (targetLevel >= 2 && targetLevel > state.takeProfitLevel) {
-                        state.currentSL = state.entryPrice + (targetLevel - 1) * risk;
-                        state.takeProfitLevel = targetLevel;
+            if (exitMode.type === "fixed") {
+                const risk = Math.abs(state.entryPrice - state.initialSL);
+                if (state.side === "buy") {
+                    const takeProfitPrice = state.entryPrice + (exitMode.ratio * risk);
+                    if (low <= state.currentSL) {
+                        exitPrice = state.currentSL;
+                        exitReason = "Stop Loss";
+                        closedThisBar = true;
+                    } else if (high >= takeProfitPrice) {
+                        exitPrice = takeProfitPrice;
+                        exitReason = "Take Profit";
+                        closedThisBar = true;
+                    }
+                } else if (state.side === "sell") {
+                    const takeProfitPrice = state.entryPrice - (exitMode.ratio * risk);
+                    if (high >= state.currentSL) {
+                        exitPrice = state.currentSL;
+                        exitReason = "Stop Loss";
+                        closedThisBar = true;
+                    } else if (low <= takeProfitPrice) {
+                        exitPrice = takeProfitPrice;
+                        exitReason = "Take Profit";
+                        closedThisBar = true;
                     }
                 }
-            } else if (state.side === "sell") {
-                if (high >= state.currentSL) {
-                    exitPrice = state.currentSL;
-                    exitReason = "Stop Loss";
-                    closedThisBar = true;
-                } else {
-                    const risk = Math.abs(state.entryPrice - state.initialSL);
-                    const profitR = (state.entryPrice - low) / risk;
-                    const targetLevel = Math.floor(profitR);
-                    if (targetLevel >= 2 && targetLevel > state.takeProfitLevel) {
-                        state.currentSL = state.entryPrice - (targetLevel - 1) * risk;
-                        state.takeProfitLevel = targetLevel;
+            } else {
+                // Trailing Stop logic
+                if (state.side === "buy") {
+                    if (low <= state.currentSL) {
+                        exitPrice = state.currentSL;
+                        exitReason = "Stop Loss";
+                        closedThisBar = true;
+                    } else {
+                        const risk = Math.abs(state.entryPrice - state.initialSL);
+                        const profitR = (high - state.entryPrice) / risk;
+                        const targetLevel = Math.floor(profitR);
+                        if (targetLevel >= 2 && targetLevel > state.takeProfitLevel) {
+                            state.currentSL = state.entryPrice + (targetLevel - 1) * risk;
+                            state.takeProfitLevel = targetLevel;
+                        }
+                    }
+                } else if (state.side === "sell") {
+                    if (high >= state.currentSL) {
+                        exitPrice = state.currentSL;
+                        exitReason = "Stop Loss";
+                        closedThisBar = true;
+                    } else {
+                        const risk = Math.abs(state.entryPrice - state.initialSL);
+                        const profitR = (state.entryPrice - low) / risk;
+                        const targetLevel = Math.floor(profitR);
+                        if (targetLevel >= 2 && targetLevel > state.takeProfitLevel) {
+                            state.currentSL = state.entryPrice - (targetLevel - 1) * risk;
+                            state.takeProfitLevel = targetLevel;
+                        }
                     }
                 }
             }
 
             if (closedThisBar) {
                 const pnl = state.side === "buy" 
-                    ? state.size * (exitPrice - state.entryPrice)
-                    : state.size * (state.entryPrice - exitPrice);
+                    ? state.size * (exitPrice - state.entryPrice) * multiplier
+                    : state.size * (state.entryPrice - exitPrice) * multiplier;
 
                 balance += pnl;
                 if (balance > peakBalance) {
@@ -263,26 +302,28 @@ function runSimulation(aligned, startIndex) {
 
             if ((isGoldenCross || isBuyRejection) && isSlopeUp && isHighVolume && isMacroValidBuy && isRsiValidBuy) {
                 const buySL = currPrice - (currentData.atr * config.ATR_MULTIPLIER);
+                const tradeSize = calculateSize(balance, currPrice, multiplier);
                 state = {
                     isActive: true,
                     side: "buy",
                     entryPrice: currPrice,
                     initialSL: buySL,
                     currentSL: buySL,
-                    size: config.FIXED_SIZE,
+                    size: tradeSize,
                     takeProfitLevel: 0,
                     entryTime: candle.time
                 };
             }
             else if ((isDeathCross || isSellRejection) && isSlopeDown && isHighVolume && isMacroValidSell && isRsiValidSell) {
                 const sellSL = currPrice + (currentData.atr * config.ATR_MULTIPLIER);
+                const tradeSize = calculateSize(balance, currPrice, multiplier);
                 state = {
                     isActive: true,
                     side: "sell",
                     entryPrice: currPrice,
                     initialSL: sellSL,
                     currentSL: sellSL,
-                    size: config.FIXED_SIZE,
+                    size: tradeSize,
                     takeProfitLevel: 0,
                     entryTime: candle.time
                 };
@@ -294,40 +335,55 @@ function runSimulation(aligned, startIndex) {
 }
 
 async function main() {
+    const testProducts = [
+        { symbol: "ETHUSD", multiplier: 0.01 },
+        { symbol: "BTCUSD", multiplier: 0.001 }
+    ];
+    
+    const exitModes = [
+        { name: "Fixed 1:1  ", type: "fixed", ratio: 1.0 },
+        { name: "Fixed 1:1.5", type: "fixed", ratio: 1.5 },
+        { name: "Fixed 1:2  ", type: "fixed", ratio: 2.0 },
+        { name: "Fixed 1:3  ", type: "fixed", ratio: 3.0 },
+        { name: "Trailing SL", type: "trailing", ratio: null }
+    ];
+
     try {
-        const rawCandles = await fetchHistoricalCandles(config.SYMBOL, config.TIMEFRAME, 3000);
-        const { aligned, maxOffset } = calculateIndicators(rawCandles);
-        const { trades, finalBalance, maxDrawdown, maxConsecutiveLosses } = runSimulation(aligned, maxOffset + 1);
-
-        console.log("\n=================== BACKTEST RESULTS ===================");
-        console.log(`Asset / Timeframe:    ${config.SYMBOL} / ${config.TIMEFRAME}`);
-        console.log(`Total Candles Tested: ${rawCandles.length}`);
-        console.log(`Starting Balance:     $1000.00`);
-        console.log(`Final Balance:        $${finalBalance.toFixed(2)}`);
-        console.log(`Net Return:           ${(((finalBalance - 1000) / 1000) * 100).toFixed(2)}%`);
-        console.log(`Max Drawdown:         ${maxDrawdown.toFixed(2)}%`);
-        console.log(`Max Loss Streak:      ${maxConsecutiveLosses} trades`);
-        console.log(`Total Trades:         ${trades.length}`);
-
-        if (trades.length > 0) {
-            const wins = trades.filter(t => t.pnl > 0).length;
-            const losses = trades.filter(t => t.pnl <= 0).length;
-            const winRate = (wins / trades.length) * 100;
-            const totalWinsAmount = trades.filter(t => t.pnl > 0).reduce((sum, t) => sum + t.pnl, 0);
-            const totalLossesAmount = trades.filter(t => t.pnl <= 0).reduce((sum, t) => sum + t.pnl, 0);
-            const profitFactor = Math.abs(totalLossesAmount) > 0 ? (totalWinsAmount / Math.abs(totalLossesAmount)) : totalWinsAmount;
-
-            console.log(`Winning Trades:       ${wins} (Win Rate: ${winRate.toFixed(2)}%)`);
-            console.log(`Losing Trades:        ${losses}`);
-            console.log(`Profit Factor:        ${profitFactor.toFixed(2)}`);
-            console.log("\n--- Recent Trades ---");
-            trades.slice(-10).forEach((t, i) => {
-                const sideColor = t.side === "buy" ? "🟢 BUY" : "🔴 SELL";
-                const pnlSign = t.pnl > 0 ? `+$${t.pnl.toFixed(2)}` : `-$${Math.abs(t.pnl).toFixed(2)}`;
-                console.log(`[${i+1}] ${sideColor} Entry: $${t.entryPrice.toFixed(2)} | Exit: $${t.exitPrice.toFixed(2)} (${t.exitReason}) | PnL: ${pnlSign} | Time: ${t.entryTime} to ${t.exitTime}`);
-            });
+        for (const product of testProducts) {
+            const rawCandles = await fetchHistoricalCandles(product.symbol, config.TIMEFRAME, 3000);
+            const { aligned, maxOffset } = calculateIndicators(rawCandles);
+            
+            console.log(`\n=================== ${product.symbol} R:R COMPARISON ===================`);
+            console.log(`Timeframe: ${config.TIMEFRAME} | Candles Tested: ${rawCandles.length}`);
+            console.log("--------------------------------------------------------------------------------------");
+            console.log("R:R Target        | Net Return | Ending Balance (PnL)      | Win Rate | Trades | Max DD");
+            console.log("--------------------------------------------------------------------------------------");
+            
+            for (const mode of exitModes) {
+                const { trades, finalBalance, maxDrawdown } = runSimulation(aligned, maxOffset + 1, product.multiplier, mode);
+                const returnPct = ((finalBalance - 1000) / 1000) * 100;
+                const dollarPnL = finalBalance - 1000;
+                
+                let winRate = 0;
+                if (trades.length > 0) {
+                    const wins = trades.filter(t => t.pnl > 0).length;
+                    winRate = (wins / trades.length) * 100;
+                }
+                
+                const pnlSign = dollarPnL >= 0 ? "+" : "-";
+                const pnlStr = `$${finalBalance.toFixed(2)} (${pnlSign}$${Math.abs(dollarPnL).toFixed(2)})`;
+                
+                console.log(
+                    `${mode.name}       | ` +
+                    `${returnPct >= 0 ? "+" : ""}${returnPct.toFixed(2)}%`.padEnd(10) + " | " +
+                    pnlStr.padEnd(25) + " | " +
+                    `${winRate.toFixed(2)}%`.padEnd(8) + " | " +
+                    `${trades.length}`.padEnd(6) + " | " +
+                    `${maxDrawdown.toFixed(2)}%`
+                );
+            }
+            console.log("======================================================================================\n");
         }
-        console.log("========================================================\n");
 
     } catch (e) {
         console.error("Backtest execution failed:", e.message);
