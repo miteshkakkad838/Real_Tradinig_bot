@@ -1,0 +1,21 @@
+[
+  {
+    "timestamp": "2026-07-05T11:05:18.624Z",
+    "type": "entry_success",
+    "symbol": "ETHUSD",
+    "side": "buy",
+    "price": 1761.85,
+    "size": 3,
+    "sl": 1755.7622225987495,
+    "signal": "Golden Cross"
+  },
+  {
+    "timestamp": "2026-09-08T04:48:35.838Z",
+    "type": "close_tp",
+    "symbol": "ETHUSD",
+    "side": "buy",
+    "entryPrice": 1761.85,
+    "exitPrice": 2481.7,
+    "size": 3
+  }
+]

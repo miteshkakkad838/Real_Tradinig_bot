@@ -8,6 +8,9 @@ module.exports = {
     API_KEY: process.env.DELTA_API_KEY,
     API_SECRET: process.env.DELTA_API_SECRET,
 
+    // ── Which strategies run-all.js should start ──
+    ENABLE_EMA_CROSS: true, // the EMA/SMA strategy configured below
+
     // Trading Parameters
     SYMBOL: "ETHUSD",
     PRODUCT_ID: 1699, // 1699 is usually ETHUSD testnet perp
@@ -37,6 +40,49 @@ module.exports = {
     FIXED_SIZE: 2, // Number of contracts to buy/sell
     DYNAMIC_PCT: 500, // Percentage of wallet balance to use (if dynamic) // if you use 500, it will use 5% of your wallet balance for each trade in 10x leverage
     
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //  STRATEGY: RIPTIDE — Inversion Fair Value Gap (IFVG)
+    //  Entirely separate from the EMA settings above. Nothing here affects
+    //  the EMA strategy, and the EMA settings above do not affect Riptide.
+    // ═══════════════════════════════════════════════════════════════════════
+    RIPTIDE: {
+        ENABLED: false, // flip to true, or run it directly with: npm run start:riptide
+
+        // Market
+        SYMBOL: "ETHUSD",
+        PRODUCT_ID: 1699,
+        TIMEFRAME: "15m",
+        CONTRACT_MULTIPLIER: null, // null = auto (BTCUSD 0.001, else 0.01)
+
+        // Indicator inputs — these mirror the TradingView inputs exactly
+        ATR_PERIOD: 200,           // ta.atr(200) used by the gap-size filter
+        ATR_MULTIPLIER: 0.25,      // "ATR Multiplier" — higher = fewer, bigger gaps
+        SIGNAL_PREFERENCE: "Close", // "Close" or "Wick" — matches the dropdown
+        FVG_BUFFER: 100,           // how many gaps to keep in memory (Pine `buffer`)
+
+        // Risk
+        SL_MODE: "box",            // "box" = stop beyond the inverted gap | "atr"
+        SL_BOX_PADDING_PCT: 10,    // extra room beyond the gap, % of gap height
+        SL_ATR_PERIOD: 14,         // used when SL_MODE is "atr", or as fallback
+        SL_ATR_MULTIPLIER: 2.5,
+
+        // Exits
+        EXIT_MODE: "fixed",        // "fixed" or "trailing"
+        FIXED_RR_RATIO: 2.0,
+
+        // Sizing
+        SIZING_MODE: "fixed",      // "fixed" or "dynamic"
+        FIXED_SIZE: 1,
+        DYNAMIC_PCT: 500,
+
+        // Behaviour
+        REVERSE_ON_OPPOSITE: true, // close and flip when the other side signals
+        CANDLE_FETCH: 500,         // candles pulled per tick (must exceed ATR_PERIOD)
+        POLL_INTERVAL_MS: 30000,
+        VERBOSE: false
+    },
+
     // Execution
     POLL_INTERVAL_MS: 30000, // How often to check for trailing stops / active trades (30 seconds)
 };

@@ -2,9 +2,17 @@
   "name": "trading_bot",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "bot.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node bot.js",
+    "start:riptide": "node bot-riptide.js",
+    "start:all": "node run-all.js",
+    "backtest": "node backtest.js",
+    "backtest:riptide": "node backtest-riptide.js",
+    "balance": "node scripts/check_balance.js",
+    "positions": "node scripts/checkposition.js",
+    "products": "node scripts/products.js",
+    "check-env": "node scripts/check_env.js"
   },
   "keywords": [],
   "author": "",
