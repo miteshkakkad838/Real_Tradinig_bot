@@ -47,9 +47,15 @@ function simulate(bars, cfg, exitMode) {
     };
 
     const closeTrade = (exitPrice, reason, bar) => {
-        const pnl = pos.side === "buy"
+        const gross = pos.side === "buy"
             ? pos.size * (exitPrice - pos.entryPrice) * multiplier
             : pos.size * (pos.entryPrice - exitPrice) * multiplier;
+
+        // Round-trip taker fee on notional, both legs. cfg.FEE_PCT is per side.
+        const feePct = cfg.FEE_PCT || 0;
+        const fees = ((pos.entryPrice + exitPrice) * pos.size * multiplier) * (feePct / 100);
+        const pnl = gross - fees;
+
         balance += pnl;
         if (balance > peak) peak = balance;
         const dd = ((peak - balance) / peak) * 100;
@@ -61,6 +67,8 @@ function simulate(bars, cfg, exitMode) {
             entryTime: new Date(pos.entryTime * 1000).toISOString().replace("T", " ").substring(0, 19),
             exitTime: new Date(bar.time * 1000).toISOString().replace("T", " ").substring(0, 19),
             exitReason: reason,
+            grossPnl: gross,
+            fees,
             pnl,
             balanceAfter: balance
         });
@@ -162,25 +170,29 @@ async function run() {
         }));
 
         console.log(`\n========== ${cfg.SYMBOL} ${cfg.TIMEFRAME} | stop mode: ${sl.toUpperCase()} ==========`);
-        console.log(`Candles: ${bars.length}`);
-        console.log("--------------------------------------------------------------------------------------");
-        console.log("R:R Target        | Net Return | Ending Balance (PnL)      | Win Rate | Trades | Max DD");
-        console.log("--------------------------------------------------------------------------------------");
+        console.log(`Candles: ${bars.length} | fee/side: ${(cfg.FEE_PCT || 0)}% | sizing: ${cfg.SIZING_MODE}${cfg.SIZING_MODE === "dynamic" ? " " + cfg.DYNAMIC_PCT + "%" : " " + cfg.FIXED_SIZE}`);
+        console.log("---------------------------------------------------------------------------------------");
+        console.log("R:R Target    | Net Return | Win Rate | Trades | Expectancy | ProfitFactor | Max DD");
+        console.log("---------------------------------------------------------------------------------------");
 
         for (const mode of EXIT_MODES) {
             const { trades, finalBalance, maxDrawdown } = simulate(bars, runCfg, mode);
             const returnPct = ((finalBalance - STARTING_BALANCE) / STARTING_BALANCE) * 100;
             const pnl = finalBalance - STARTING_BALANCE;
-            const wins = trades.filter(t => t.pnl > 0).length;
-            const winRate = trades.length ? (wins / trades.length) * 100 : 0;
-            const pnlStr = `$${finalBalance.toFixed(2)} (${pnl >= 0 ? "+" : "-"}$${Math.abs(pnl).toFixed(2)})`;
+            const winners = trades.filter(t => t.pnl > 0);
+            const winRate = trades.length ? (winners.length / trades.length) * 100 : 0;
+            const grossWin = winners.reduce((a, t) => a + t.pnl, 0);
+            const grossLoss = Math.abs(trades.filter(t => t.pnl <= 0).reduce((a, t) => a + t.pnl, 0));
+            const pf = grossLoss > 0 ? grossWin / grossLoss : Infinity;
+            const expectancy = trades.length ? trades.reduce((a, t) => a + t.pnl, 0) / trades.length : 0;
 
             console.log(
-                `${mode.name}       | ` +
+                `${mode.name}   | ` +
                 `${returnPct >= 0 ? "+" : ""}${returnPct.toFixed(2)}%`.padEnd(10) + " | " +
-                pnlStr.padEnd(25) + " | " +
-                `${winRate.toFixed(2)}%`.padEnd(8) + " | " +
+                `${winRate.toFixed(1)}%`.padEnd(8) + " | " +
                 `${trades.length}`.padEnd(6) + " | " +
+                `$${expectancy.toFixed(3)}`.padEnd(11) + " | " +
+                `${pf === Infinity ? "inf" : pf.toFixed(2)}`.padEnd(12) + " | " +
                 `${maxDrawdown.toFixed(2)}%`
             );
         }

@@ -67,14 +67,25 @@ module.exports = {
         SL_ATR_PERIOD: 14,         // used when SL_MODE is "atr", or as fallback
         SL_ATR_MULTIPLIER: 2.5,
 
-        // Exits
+        // Exits — Risk : Reward
+        //   FIXED_RR_RATIO is the reward multiple of the risk taken.
+        //     1.0 = 1:1  (target = stop distance)      more wins, tiny edge
+        //     2.0 = 1:2  (target = 2x stop distance)   fewer wins, bigger ones
+        //     3.0 = 1:3
+        //   ⚠️ Backtested on ETHUSD 15m WITH 0.05% fees, only 1:3 with the
+        //   ATR stop stayed profitable. 1:1 was the worst — it trades most
+        //   often, so fees hurt it hardest. See README before changing.
         EXIT_MODE: "fixed",        // "fixed" or "trailing"
-        FIXED_RR_RATIO: 2.0,
+        FIXED_RR_RATIO: 2.0,       // 1.0 = 1:1 | 2.0 = 1:2 | 3.0 = 1:3
 
         // Sizing
         SIZING_MODE: "fixed",      // "fixed" or "dynamic"
         FIXED_SIZE: 1,
         DYNAMIC_PCT: 500,
+
+        // Backtest realism — Delta taker fee per side, in percent.
+        // Only used by the backtest; live fills pay the real exchange fee.
+        FEE_PCT: 0.05,
 
         // Behaviour
         REVERSE_ON_OPPOSITE: true, // close and flip when the other side signals

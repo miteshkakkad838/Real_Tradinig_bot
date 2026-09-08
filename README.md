@@ -91,6 +91,7 @@ src/
     notifier.js         Alert output (stub — swap in Telegram/Discord here)
     sizing.js           Position sizing, fixed or % of wallet
     pineMath.js         Pine-faithful ta.rma / ta.atr / ta.tr
+    tradeJournal.js     Structured JSON trade journal
     strategyRunner.js   Generic live runner — used by ALL new strategies
 
     ── EMA Crossover only (kept frozen for behavioural fidelity) ──
@@ -220,6 +221,138 @@ Settings live in the `RIPTIDE` block of `config.js`. `ATR_PERIOD`,
 `ATR_MULTIPLIER` and `SIGNAL_PREFERENCE` map 1:1 onto the TradingView inputs,
 so you can match your chart exactly.
 
+
+### Risk : Reward
+
+Set with `FIXED_RR_RATIO` in the `RIPTIDE` block:
+
+```js
+EXIT_MODE: "fixed",
+FIXED_RR_RATIO: 2.0,   // 1.0 = 1:1 | 2.0 = 1:2 | 3.0 = 1:3
+```
+
+Target = entry ± (`FIXED_RR_RATIO` × stop distance). Set `EXIT_MODE: "trailing"`
+to ignore the ratio and trail the stop instead (1R behind, from 2R onward).
+
+**Backtested on ETHUSD 15m, 3000 candles, with 0.05% fee per side.** Profit
+factor is the number to read — it is independent of position size:
+
+| R:R | Box stop | ATR stop |
+|---|---|---|
+| 1:1 | 0.78 ❌ | 0.84 ❌ |
+| 1:1.5 | 0.73 ❌ | 0.87 ❌ |
+| **1:2** | 0.73 ❌ | **1.05** ✅ |
+| **1:3** | 0.86 ❌ | **1.17** ✅ |
+| Trailing | 0.92 ❌ | 1.06 ✅ |
+
+Two things fall out of this:
+
+1. **1:1 loses under every stop mode.** It trades most often (154 vs 99), so
+   the round-trip fee eats the edge. Higher win rate, negative expectancy.
+2. **The stop mode matters more than the ratio.** With `SL_MODE: "box"` every
+   ratio loses. The gap boxes on 15m are tight enough that price wicks through
+   them. `SL_MODE: "atr"` is what makes 1:2 and 1:3 viable.
+
+So if you want 1:2, pair it with the ATR stop:
+
+```js
+SL_MODE: "atr",
+FIXED_RR_RATIO: 2.0,
+```
+
+Even then 1:2 sits at profit factor 1.05 — a thin edge that live slippage could
+erase. 1:3 (PF 1.17) has more room. Forward-test on testnet either way.
+
+Change `FEE_PCT` in config to model your actual fee tier, then re-run
+`npm run backtest:riptide`.
+
+### 📒 Trade journal
+
+Every stage of every trade is written to `data/trade_history_riptide.json` as
+structured JSON — one record per event, append-only:
+
+| `event` | When | Key fields |
+|---|---|---|
+| `signal` | A signal closed on a bar | `signal.reason`, `signal.box`, `action` |
+| `order_submit` | Immediately **before** the request | `order.request`, `plan` |
+| `entry_filled` | Delta accepted the entry | `order.orderId`, `avgFillPrice`, `filledSize` |
+| `entry_rejected` | Delta refused it | `error.code`, `error.context`, `error.httpStatus` |
+| `exit_filled` | Position closed | `exit.reason`, `pnl.grossUsd`, `pnl.rMultiple` |
+| `exit_rejected` | **Close order failed — position may still be open** | `warning`, `error` |
+| `trail_sl` | Trailing stop moved | `trail.previousSL`, `trail.newSL`, `rMultiple` |
+| `error` | Anything thrown mid-tick | `error` |
+
+`action` on a `signal` record says what the bot did with it: `entering`,
+`reversing`, `ignored_same_side`, or `ignored_no_reverse` — so a signal that
+was deliberately skipped is still on the record.
+
+Three time formats on every record, because each has a different job:
+
+```json
+"ts":      "2026-09-08T05:16:39.039Z",     // ISO-8601 UTC — sorting, machines
+"tsEpoch": 1788844599039,                   // unix ms — diffing, charting
+"tsLocal": "2026-09-08 10:46:39 GMT+5:30"   // your timezone — match your chart
+```
+
+`seq` increments per record so ordering survives same-millisecond writes.
+
+Every entry carries the full **plan** — what the bot intended, so a fill can be
+judged against it afterwards:
+
+```json
+"plan": {
+  "entryPrice": 102, "size": 3,
+  "stopLoss": 91.22, "target": 123.56,
+  "riskReward": "1:2", "rrRatio": 2,
+  "stopMode": "box", "exitMode": "fixed",
+  "riskPerContract": 10.78,
+  "riskUsd": 0.32, "rewardUsd": 0.65,
+  "stopDistancePct": 10.5686
+}
+```
+
+A rejected order records exactly why, with the API's own error payload:
+
+```json
+"order": { "submitted": true, "accepted": false },
+"error": {
+  "code": "ip_not_whitelisted_for_api_key",
+  "httpStatus": 401,
+  "context": { "client_ip": "152.57.35.23" }
+}
+```
+
+**Two safety behaviours worth knowing:**
+
+- `order_submit` is written *before* the HTTP request. If the process dies
+  mid-flight you still have a record that an order was attempted — so you can
+  reconcile against the exchange rather than guess.
+- If a **close** order fails, the state file is deliberately **left intact** so
+  the next tick retries. An `exit_rejected` record is written with an explicit
+  warning, because the position is probably still open. The old behaviour of
+  clearing state regardless would have silently orphaned it.
+
+Reading the journal:
+
+```bash
+# every rejected order and why
+jq '.[] | select(.event=="entry_rejected") | {ts:.tsLocal, code:.error.code}' \
+  data/trade_history_riptide.json
+
+# realised PnL per closed trade
+jq '.[] | select(.event=="exit_filled") | {ts:.tsLocal, reason:.exit.reason, pnl:.pnl.grossUsd, r:.pnl.rMultiple}' \
+  data/trade_history_riptide.json
+
+# did every signal actually reach the exchange?
+jq '[.[] | select(.event=="signal")] | length,
+    [.[] | select(.event=="entry_filled")] | length' \
+  data/trade_history_riptide.json
+```
+
+The EMA strategy still uses the older flat log format in
+`data/trade_history.json` — it was left alone to keep its behaviour frozen.
+
+
 ### Files
 
 | File | Role |
@@ -228,6 +361,7 @@ so you can match your chart exactly.
 | [src/strategies/riptide.def.js](src/strategies/riptide.def.js) | Adapter mapping config keys → strategy params |
 | [src/core/pineMath.js](src/core/pineMath.js) | Pine-compatible `ta.rma` / `ta.atr` / `ta.tr` |
 | [src/core/strategyRunner.js](src/core/strategyRunner.js) | Generic live runner — polling, position management, orders |
+| [src/core/tradeJournal.js](src/core/tradeJournal.js) | Structured JSON journal: signals, orders, fills, rejections, exits |
 | [src/backtest/riptideRunner.js](src/backtest/riptideRunner.js) | Backtest, calling the same signal code as live |
 
 ### Two things it does better than Strategy 1
