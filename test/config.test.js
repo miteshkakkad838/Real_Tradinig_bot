@@ -56,4 +56,10 @@ test("validateConfig enforces risk bounds per environment", () => {
         () => config.validateConfig({ ...config, DRY_RUN: true, SYMBOL_CONFIGS: {}, MAX_MARGIN_PCT: 150 }),
         /MAX_MARGIN_PCT/
     );
+    assert.equal(config.validateConfig({ ...config, DRY_RUN: true, BOT_MODE: "signals_only" }), true);
+    assert.equal(config.validateConfig({ ...config, DRY_RUN: true, BOT_MODE: "auto_trade" }), true);
+    assert.throws(
+        () => config.validateConfig({ ...config, DRY_RUN: true, BOT_MODE: "invalid_mode" }),
+        /BOT_MODE/
+    );
 });

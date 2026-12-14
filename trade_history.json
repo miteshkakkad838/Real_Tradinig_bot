@@ -622,5 +622,2157 @@
     "side": "buy",
     "entryPrice": 1458.7,
     "size": 2
+  },
+  {
+    "timestamp": "2026-12-12T12:45:22.058Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_success",
+    "symbol": "XAUTUSD",
+    "side": "sell",
+    "price": 3703.92,
+    "size": 85,
+    "sl": 3706.1,
+    "tp": 3697.38,
+    "orderId": 2181852238,
+    "slOrderId": 2181852241,
+    "clientOrderId": "en_XAUT_1797079521446_f99b85f9",
+    "signal": "Pullback Rejection",
+    "marginUsd": 31.4833,
+    "marginPctUsed": 29.74
+  },
+  {
+    "timestamp": "2026-12-12T13:00:20.328Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_success",
+    "symbol": "ETHUSD",
+    "side": "buy",
+    "price": 1466.25,
+    "size": 15,
+    "sl": 1457.55,
+    "tp": 1490.35,
+    "orderId": 2181853815,
+    "slOrderId": 2181853817,
+    "clientOrderId": "en_ETHU_1797080419339_28eb5c5e",
+    "signal": "Pullback Rejection",
+    "marginUsd": 21.9863,
+    "marginPctUsed": 29.59
+  },
+  {
+    "timestamp": "2026-12-12T13:30:20.210Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_blocked",
+    "symbol": "BTCUSD",
+    "side": "buy",
+    "price": 47852,
+    "signal": "Pullback Rejection",
+    "reason": "max_open_positions_reached",
+    "details": {
+      "activePositionCount": 2,
+      "maxOpenPositions": 2
+    }
+  },
+  {
+    "timestamp": "2026-12-12T14:16:54.646Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconciled_external_close",
+    "symbol": "XAUTUSD",
+    "side": "sell",
+    "entryPrice": 3703.92,
+    "exitPrice": 3706.16,
+    "pnl": -0.1904,
+    "size": 85
+  },
+  {
+    "timestamp": "2026-12-14T04:23:35.585Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconciled_external_close",
+    "symbol": "ETHUSD",
+    "side": "buy",
+    "entryPrice": 1466.25,
+    "exitPrice": 1466.3,
+    "pnl": 0.0075,
+    "size": 15
+  },
+  {
+    "timestamp": "2026-12-14T04:23:38.020Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_success",
+    "symbol": "BTCUSD",
+    "side": "sell",
+    "price": 47238.5,
+    "size": 4,
+    "sl": 47820.4,
+    "tp": 45750.8,
+    "orderId": 2182034458,
+    "slOrderId": 2182034463,
+    "clientOrderId": "en_BTCU_1797222217102_ef1b8658",
+    "signal": "Pullback Rejection",
+    "marginUsd": 18.9212,
+    "marginPctUsed": 17.97
+  },
+  {
+    "timestamp": "2026-12-14T04:45:08.858Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_success",
+    "symbol": "ETHUSD",
+    "side": "sell",
+    "price": 1469.15,
+    "size": 11,
+    "sl": 1484.15,
+    "tp": 1423.35,
+    "orderId": 2182036353,
+    "slOrderId": 2182036354,
+    "clientOrderId": "en_ETHU_1797223508175_ecad038d",
+    "signal": "Pullback Rejection",
+    "marginUsd": 16.1585,
+    "marginPctUsed": 18.75
+  },
+  {
+    "timestamp": "2026-12-14T05:00:13.548Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_blocked",
+    "symbol": "XAUTUSD",
+    "side": "sell",
+    "price": 3684.39,
+    "signal": "Pullback Rejection",
+    "reason": "max_open_positions_reached",
+    "details": {
+      "activePositionCount": 2,
+      "maxOpenPositions": 2
+    }
+  },
+  {
+    "timestamp": "2026-12-14T05:45:11.635Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_blocked",
+    "symbol": "XAUTUSD",
+    "side": "sell",
+    "price": 3688.7,
+    "signal": "Pullback Rejection",
+    "reason": "max_open_positions_reached",
+    "details": {
+      "activePositionCount": 2,
+      "maxOpenPositions": 2
+    }
+  },
+  {
+    "timestamp": "2026-12-14T06:00:11.419Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "close_reversal",
+    "symbol": "ETHUSD",
+    "side": "sell",
+    "entryPrice": 1469.15,
+    "exitPrice": 1479.6,
+    "size": 11,
+    "pnl": -1.1495
+  },
+  {
+    "timestamp": "2026-12-14T06:00:13.613Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_success",
+    "symbol": "ETHUSD",
+    "side": "buy",
+    "price": 1479.75,
+    "size": 12,
+    "sl": 1464.65,
+    "tp": 1520.25,
+    "orderId": 2182042327,
+    "slOrderId": 2182042330,
+    "clientOrderId": "en_ETHU_1797228012910_f92c2e45",
+    "signal": "Pullback Rejection",
+    "marginUsd": 17.7426,
+    "marginPctUsed": 20.91
+  },
+  {
+    "timestamp": "2026-12-14T06:30:08.342Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:30:43.724Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:31:11.009Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:31:41.677Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:32:15.553Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:32:37.507Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:33:08.795Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:33:38.805Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:34:10.181Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:34:39.815Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:35:08.685Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:35:38.552Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:36:09.176Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:36:39.235Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:37:08.755Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:37:39.755Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:38:08.983Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:38:37.638Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:39:08.442Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:39:37.707Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:40:11.492Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:40:39.688Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:41:08.094Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:41:41.308Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:42:08.361Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:42:38.800Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:43:09.402Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:43:38.413Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:44:07.867Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:44:37.970Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:45:10.538Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:45:38.447Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:46:08.427Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:46:37.662Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:47:10.426Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:47:38.914Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:48:09.865Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:48:38.391Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:49:08.834Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:49:37.623Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:50:07.718Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:50:38.790Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:51:09.806Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:51:37.988Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:52:09.788Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:52:39.344Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:53:08.577Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:53:37.684Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:54:08.480Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:54:38.180Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:55:10.856Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:55:39.334Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:56:08.128Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:56:38.250Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:57:09.034Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:57:38.626Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:58:08.101Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:58:38.512Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:59:08.060Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T06:59:39.682Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T07:00:11.368Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T07:00:41.142Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T07:01:14.093Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T07:01:39.812Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 90
+  },
+  {
+    "timestamp": "2026-12-14T07:02:08.126Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconciled_external_close",
+    "symbol": "ETHUSD",
+    "side": "buy",
+    "entryPrice": 1479.75,
+    "size": 12
+  },
+  {
+    "timestamp": "2026-12-14T07:02:09.081Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconciled_external_close",
+    "symbol": "BTCUSD",
+    "side": "sell",
+    "entryPrice": 47238.5,
+    "size": 4
+  },
+  {
+    "timestamp": "2026-12-14T08:00:08.194Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_blocked",
+    "symbol": "ETHUSD",
+    "side": "buy",
+    "price": 1485.85,
+    "signal": "Pullback Rejection",
+    "reason": "unexpected_exchange_position",
+    "details": null
+  },
+  {
+    "timestamp": "2026-12-14T08:15:10.634Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_blocked",
+    "symbol": "XAUTUSD",
+    "side": "sell",
+    "price": 3678.66,
+    "signal": "Pullback Rejection",
+    "reason": "unexpected_exchange_position",
+    "details": null
+  },
+  {
+    "timestamp": "2026-12-14T08:30:15.384Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_blocked",
+    "symbol": "BTCUSD",
+    "side": "sell",
+    "price": 47084,
+    "signal": "Pullback Rejection",
+    "reason": "unexpected_exchange_position",
+    "details": null
+  },
+  {
+    "timestamp": "2026-12-14T08:30:18.158Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_blocked",
+    "symbol": "XAUTUSD",
+    "side": "sell",
+    "price": 3676,
+    "signal": "Pullback Rejection",
+    "reason": "unexpected_exchange_position",
+    "details": null
+  },
+  {
+    "timestamp": "2026-12-14T08:45:14.201Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_success",
+    "symbol": "BTCUSD",
+    "side": "sell",
+    "price": 46945,
+    "size": 4,
+    "sl": 47449.3,
+    "tp": 45504.1,
+    "orderId": 2182059374,
+    "slOrderId": 2182059379,
+    "clientOrderId": "en_BTCU_1797237913257_a46f386d",
+    "signal": "Pullback Rejection",
+    "marginUsd": 18.7852,
+    "marginPctUsed": 18.32
+  },
+  {
+    "timestamp": "2026-12-14T09:00:45.131Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconciled_external_close",
+    "symbol": "BTCUSD",
+    "side": "sell",
+    "entryPrice": 46945,
+    "size": 4
+  },
+  {
+    "timestamp": "2026-12-14T09:15:13.889Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_success",
+    "symbol": "ETHUSD",
+    "side": "sell",
+    "price": 1468.8,
+    "size": 13,
+    "sl": 1483.75,
+    "tp": 1421.35,
+    "orderId": 2182062899,
+    "slOrderId": 2182062900,
+    "clientOrderId": "en_ETHU_1797239713150_eeeffc0b",
+    "signal": "Death Cross",
+    "marginUsd": 19.086,
+    "marginPctUsed": 18.68
+  },
+  {
+    "timestamp": "2026-12-14T09:28:41.481Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconciled_external_close",
+    "symbol": "ETHUSD",
+    "side": "sell",
+    "entryPrice": 1468.8,
+    "size": 13
+  },
+  {
+    "timestamp": "2026-12-14T09:41:45.835Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:42:13.228Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:42:43.612Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:43:13.217Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:43:42.601Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:44:11.993Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:44:42.366Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:45:13.534Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "entry_blocked",
+    "symbol": "BTCUSD",
+    "side": "sell",
+    "price": 46827.5,
+    "signal": "Pullback Rejection",
+    "reason": "unexpected_exchange_position",
+    "details": null
+  },
+  {
+    "timestamp": "2026-12-14T09:45:13.721Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:45:42.514Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:46:13.461Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:46:42.778Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:47:12.768Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:47:45.091Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:48:14.501Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:48:42.828Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:49:12.285Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:49:42.745Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:50:13.156Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:50:52.701Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:51:15.161Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:51:45.302Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:52:13.784Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:52:46.158Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:53:12.091Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:53:42.554Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:54:13.146Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:54:42.426Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:55:13.467Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:55:44.267Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:56:12.243Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:56:43.149Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:57:14.808Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:57:42.719Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:58:12.316Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:58:42.745Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:59:14.606Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T09:59:44.124Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:00:13.451Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:00:46.812Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:01:12.098Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:01:44.903Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:02:12.445Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:02:42.319Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:03:14.002Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:03:42.667Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:04:12.905Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:04:46.342Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:05:14.087Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:05:44.547Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:06:12.379Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:06:48.980Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:07:13.527Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:07:44.104Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:08:13.815Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:08:42.719Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:09:12.843Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:09:45.000Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:10:14.387Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:10:45.196Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:11:12.665Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:11:42.851Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:12:12.079Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:12:43.115Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:13:12.769Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:13:43.674Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:14:12.088Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:14:42.602Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:15:12.800Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:15:44.875Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:16:14.552Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:16:42.037Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:17:13.211Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:17:43.803Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:18:12.333Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:18:42.522Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:19:12.447Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:19:42.350Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:20:14.204Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:20:43.763Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:21:12.483Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:21:45.952Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:22:16.781Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:22:46.833Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:23:14.635Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:23:46.440Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:24:16.153Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:24:44.117Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:25:13.660Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:25:47.749Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:26:14.449Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:26:47.509Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:27:14.423Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:27:47.452Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:28:16.181Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:28:45.116Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:29:15.997Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:29:45.408Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:30:16.661Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:30:44.604Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:31:14.874Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:31:44.775Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:32:18.151Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:32:45.084Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:33:14.689Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:33:44.556Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:34:14.845Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:34:44.687Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:35:14.801Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:35:44.743Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:36:14.570Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:36:44.698Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:37:16.414Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:37:44.994Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:38:14.668Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:38:44.749Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:39:14.485Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:39:44.669Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:40:14.876Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:40:44.728Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:41:14.561Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:41:45.001Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:42:14.837Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:42:44.710Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:43:14.715Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:43:45.154Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:44:14.784Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:44:44.567Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:45:14.810Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:45:44.821Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:46:15.000Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:46:44.888Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:47:14.727Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:47:44.723Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:48:15.075Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:48:48.458Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:49:14.556Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:49:44.944Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:50:14.907Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:50:45.019Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T10:51:14.923Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "reconcile_mismatch",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
+  },
+  {
+    "timestamp": "2026-12-14T11:23:32.138Z",
+    "dryRun": false,
+    "env": "testnet",
+    "type": "manual_position_detected",
+    "symbol": "XAUTUSD",
+    "exchangeSide": "sell",
+    "exchangeSize": 80
   }
 ]

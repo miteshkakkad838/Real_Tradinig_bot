@@ -8,6 +8,7 @@ const stateMgr = require("../state");
 const strategy = require("../strategy");
 const backtest = require("../backtest");
 const { createBot } = require("../bot");
+const { createControlServer } = require("../controlServer");
 
 function buildBullishCrossCandles(nowSec) {
     const candles = [];
@@ -146,7 +147,7 @@ test("reconcileExchangePosition clears stale local state when exchange is flat a
     };
 
     const bot = createBot({
-        config: { ...config, SYMBOLS: ["ETHUSD"], DRY_RUN: false, ENV: "testnet", API_KEY: "k", API_SECRET: "s" },
+        config: { ...config, SYMBOLS: ["ETHUSD"], DRY_RUN: false, ALLOW_MANUAL_POSITIONS: false, ENV: "testnet", API_KEY: "k", API_SECRET: "s" },
         api: mockApi,
         stateFile,
         historyFile,
@@ -522,4 +523,243 @@ test("backtest runSimulation applies fees, slippage, and worst-case SL before TP
     assert.equal(res.trades.length, 1, "Expected 1 trade entered at signalIdx and closed on extreme bar");
     assert.ok(res.totalFeesPaid > 0, "Expected non-zero fees");
     assert.equal(res.trades[0].exitReason, "Stop Loss", "Ambiguous bar hitting both SL and TP must resolve as Stop Loss first");
+});
+
+test("ALLOW_MANUAL_POSITIONS pauses only the manual symbol, keeps other symbols trading, and auto-resumes on close", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "bot-manual-"));
+    const stateFile = path.join(tmpDir, "state.json");
+    const historyFile = path.join(tmpDir, "history.json");
+
+    let nowSec = 1700100000;
+    const candles5m = buildBullishCrossCandles(nowSec);
+    const cfg = {
+        ...config,
+        SYMBOLS: ["ETHUSD", "XAUTUSD"],
+        ENV: "testnet",
+        DRY_RUN: false,
+        ALLOW_MANUAL_POSITIONS: true,
+        TIMEFRAME: "5m",
+        RSI_OVERBOUGHT: 99,
+        SLOPE_THRESHOLD: 0.1,
+        CANDLE_LIMIT: 260,
+        API_KEY: "k",
+        API_SECRET: "s"
+    };
+
+    const { aligned } = strategy.computeIndicatorSeries(candles5m, cfg);
+    let signalIdx = -1;
+    for (let i = 210; i < aligned.length; i++) {
+        const r = strategy.evaluateSignalAtIndex(aligned, i, cfg);
+        if (r && r.signal === "buy") {
+            signalIdx = i;
+            break;
+        }
+    }
+    assert.ok(signalIdx > 0);
+    const sliced5m = candles5m.slice(0, signalIdx + 1);
+    nowSec = sliced5m[sliced5m.length - 1].time + 305;
+
+    let xautExchangePos = [{ product_id: 181689, size: -90 }];
+    let ethExchangePos = [];
+    const entryOrders = [];
+
+    const mockApi = {
+        getProduct: async sym => ({
+            id: sym === "XAUTUSD" ? 181689 : 1699,
+            symbol: sym,
+            contractValue: sym === "XAUTUSD" ? 0.001 : 0.01,
+            tickSize: sym === "XAUTUSD" ? 0.01 : 0.05
+        }),
+        getPositions: async productId => (productId === 181689 ? xautExchangePos : ethExchangePos),
+        getWalletSummary: async () => ({ availableBalance: 100, totalBalance: 100 }),
+        getWalletBalance: async () => 100,
+        getProductLeverage: async () => 10,
+        getCandles: async (sym, res) => (res === "1m" ? [] : sliced5m),
+        placeOrder: async (productId, side, size) => {
+            entryOrders.push({ productId, side, size });
+            const fillPrice = sliced5m[sliced5m.length - 1].close;
+            if (productId === 1699) ethExchangePos = [{ product_id: 1699, size: side === "buy" ? size : -size }];
+            return { id: `ord_${productId}_${entryOrders.length}`, state: "closed", averageFillPrice: fillPrice, unfilledSize: 0 };
+        },
+        placeStopOrder: async (productId, side, size) => ({ id: `sl_${productId}_${side}_${size}` }),
+        getOrder: async id => ({ id, state: "closed", average_fill_price: String(sliced5m[sliced5m.length - 1].close), unfilled_size: 0 }),
+        cancelOrder: async () => ({})
+    };
+
+    const bot = createBot({
+        config: cfg,
+        api: mockApi,
+        stateFile,
+        historyFile,
+        baseDir: tmpDir,
+        nowFn: () => nowSec * 1000,
+        notifier: { sendAlert: () => {} }
+    });
+    stateMgr.updateState({ haltedReason: "unexpected_exchange_position" }, stateFile, 1000);
+    await bot.init();
+
+    // Tick 1: XAUTUSD has manual short (-90); XAUTUSD should pause without halting, ETHUSD should enter
+    await bot.runTick();
+    let st = stateMgr.loadState(stateFile, 1000);
+    assert.equal(st.haltedReason, null, "Manual position must NOT halt bot when ALLOW_MANUAL_POSITIONS=true");
+    assert.equal(st.positions.XAUTUSD.isActive, false);
+    assert.equal(st.positions.XAUTUSD.manualOverride, true);
+    assert.equal(st.positions.XAUTUSD.manualSide, "sell");
+    assert.equal(st.positions.XAUTUSD.manualSize, 90);
+    assert.equal(st.positions.ETHUSD.isActive, true, "ETHUSD must still trade while XAUTUSD is manual");
+    assert.equal(entryOrders.length, 1);
+    assert.equal(entryOrders[0].productId, 1699);
+    assert.equal(stateMgr.countActivePositions(st), 2, "countActivePositions must count both active bot + manual position");
+
+    // Tick 2: User closes manual XAUTUSD position on exchange -> auto-resumes XAUTUSD
+    xautExchangePos = [];
+    await bot.runTick();
+    st = stateMgr.loadState(stateFile, 1000);
+    assert.equal(st.positions.XAUTUSD.manualOverride, false);
+    assert.equal(st.positions.XAUTUSD.manualSide, null);
+    assert.equal(st.positions.XAUTUSD.manualSize, 0);
+
+    // Manual modification of active ETHUSD position hands ETHUSD over without halting
+    const prevEthSize = st.positions.ETHUSD.size;
+    ethExchangePos = [{ product_id: 1699, size: prevEthSize + 5 }];
+    const afterEthMod = await bot.reconcileExchangePosition("ETHUSD");
+    assert.equal(afterEthMod.state.haltedReason, null);
+    assert.equal(afterEthMod.symState.isActive, false);
+    assert.equal(afterEthMod.symState.manualOverride, true);
+    assert.equal(afterEthMod.symState.manualSize, prevEthSize + 5);
+
+    const hist = JSON.parse(fs.readFileSync(historyFile, "utf8"));
+    assert.ok(hist.some(e => e.type === "manual_position_detected" && e.symbol === "XAUTUSD"));
+    assert.ok(hist.some(e => e.type === "manual_position_cleared" && e.symbol === "XAUTUSD"));
+    assert.ok(hist.some(e => e.type === "manual_override_on_mismatch" && e.symbol === "ETHUSD"));
+
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+test("BOT_MODE signals_only emits SIGNAL alerts without placing orders and switches cleanly to auto_trade", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "bot-modes-"));
+    const stateFile = path.join(tmpDir, "state.json");
+    const historyFile = path.join(tmpDir, "history.json");
+
+    let nowSec = 1700100000;
+    const candles5m = buildBullishCrossCandles(nowSec);
+    const cfg = {
+        ...config,
+        SYMBOLS: ["ETHUSD"],
+        ENV: "testnet",
+        DRY_RUN: false,
+        BOT_MODE: "signals_only",
+        TIMEFRAME: "5m",
+        RSI_OVERBOUGHT: 99,
+        SLOPE_THRESHOLD: 0.1,
+        CANDLE_LIMIT: 260,
+        API_KEY: "k",
+        API_SECRET: "s"
+    };
+
+    const { aligned } = strategy.computeIndicatorSeries(candles5m, cfg);
+    let signalIdx = -1;
+    for (let i = 210; i < aligned.length; i++) {
+        const r = strategy.evaluateSignalAtIndex(aligned, i, cfg);
+        if (r && r.signal === "buy") {
+            signalIdx = i;
+            break;
+        }
+    }
+    assert.ok(signalIdx > 0);
+    const sliced5m = candles5m.slice(0, signalIdx + 1);
+    nowSec = sliced5m[sliced5m.length - 1].time + 305;
+
+    const alerts = [];
+    const entryOrders = [];
+    const mockApi = {
+        getProduct: async () => ({ id: 1699, symbol: "ETHUSD", contractValue: 0.01, tickSize: 0.05 }),
+        getPositions: async () => [],
+        getWalletSummary: async () => ({ availableBalance: 100, totalBalance: 100 }),
+        getProductLeverage: async () => 10,
+        getCandles: async (sym, res) => (res === "1m" ? [] : sliced5m),
+        placeOrder: async (productId, side, size) => {
+            entryOrders.push({ productId, side, size });
+            return { id: `ord_${entryOrders.length}`, state: "closed", averageFillPrice: sliced5m[sliced5m.length - 1].close, unfilledSize: 0 };
+        },
+        placeStopOrder: async () => ({ id: "sl_1" }),
+        getOrder: async id => ({ id, state: "closed", average_fill_price: String(sliced5m[sliced5m.length - 1].close), unfilled_size: 0 })
+    };
+
+    const bot = createBot({
+        config: cfg,
+        api: mockApi,
+        stateFile,
+        historyFile,
+        baseDir: tmpDir,
+        nowFn: () => nowSec * 1000,
+        notifier: { sendAlert: msg => alerts.push(msg) }
+    });
+    await bot.init();
+
+    // 1. In signals_only: emits rich SIGNAL alert, places 0 orders
+    await bot.runTick();
+    assert.equal(entryOrders.length, 0, "signals_only must not place exchange orders");
+    assert.equal(bot.getStatus().mode, "signals_only");
+    assert.ok(alerts.some(a => a.includes("SIGNAL [ETHUSD 5m] BUY") && a.includes("SL:") && a.includes("1:1 CTC:") && a.includes("1:2:")));
+
+    // 2. Switch to auto_trade and simulate next closed signal bar -> sends SIGNAL + executes order
+    const updatedStatus = bot.setMode("auto_trade");
+    assert.equal(updatedStatus.mode, "auto_trade");
+    // Reset lastProcessedCandleTime only to re-trigger on same synthetic signal bar
+    stateMgr.updateSymbolState("ETHUSD", { lastProcessedCandleTime: 0 }, stateFile, 1000);
+    await bot.runTick();
+    assert.equal(entryOrders.length, 1, "auto_trade must execute order after mode switch");
+    assert.ok(alerts.some(a => a.includes("[ETHUSD] Opened BUY")));
+
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+test("controlServer exposes GET /health, GET /status, POST /mode with auth and validation", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "bot-ctrl-"));
+    const stateFile = path.join(tmpDir, "state.json");
+    const historyFile = path.join(tmpDir, "history.json");
+
+    const bot = createBot({
+        config: { ...config, DRY_RUN: true, BOT_MODE: "auto_trade", SYMBOLS: ["ETHUSD", "XAUTUSD"] },
+        stateFile,
+        historyFile,
+        baseDir: tmpDir,
+        notifier: { sendAlert: () => {} }
+    });
+
+    const ctrl = createControlServer({ bot, host: "127.0.0.1", port: 0, token: "secret123" });
+    const { port } = await ctrl.start();
+    const base = `http://127.0.0.1:${port}`;
+
+    try {
+        const unauth = await fetch(`${base}/status`);
+        assert.equal(unauth.status, 401);
+
+        const health = await fetch(`${base}/health`, { headers: { "x-api-token": "secret123" } });
+        assert.equal(health.status, 200);
+        const healthBody = await health.json();
+        assert.equal(healthBody.mode, "auto_trade");
+
+        const badMode = await fetch(`${base}/mode`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer secret123" },
+            body: JSON.stringify({ mode: "unknown" })
+        });
+        assert.equal(badMode.status, 400);
+
+        const switchRes = await fetch(`${base}/mode`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer secret123" },
+            body: JSON.stringify({ mode: "signals_only" })
+        });
+        assert.equal(switchRes.status, 200);
+        const switchBody = await switchRes.json();
+        assert.equal(switchBody.ok, true);
+        assert.equal(switchBody.mode, "signals_only");
+        assert.equal(bot.getStatus().mode, "signals_only");
+    } finally {
+        await ctrl.stop();
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
 });

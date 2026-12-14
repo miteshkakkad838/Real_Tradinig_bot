@@ -1,70 +1,110 @@
-# Delta Exchange Pro Trading Bot 📈
+# Delta Exchange Trading Bot
 
-A professional-grade, algorithmic cryptocurrency trading bot built for Delta Exchange. This bot uses a trend-following crossover strategy heavily fortified with professional risk management and momentum filters.
+Multi-symbol algorithmic futures trading bot for Delta Exchange (Testnet/Demo and Mainnet), featuring closed-bar EMA crossover + pullback entries, ATR-based risk sizing, `1:1 -> CTC` trailing stops, and per-symbol manual-position coexistence.
 
-## 🚀 Quick Start
+## Quick Start
 
-1. **Install Dependencies:**
+1. **Install dependencies**
    ```bash
    npm install
    ```
 
-2. **Configure Environment:**
-   Create a `.env` file in the root directory and add your Delta Exchange API credentials:
+2. **Configure `.env`** (copy from `.env.example`)
    ```env
-   DELTA_API_KEY="your_api_key_here"
-   DELTA_API_SECRET="your_api_secret_here"
+   ENV=testnet
+   DRY_RUN=true
+   BOT_MODE=auto_trade
+   ALLOW_LIVE_TRADING=false
+   ALLOW_MANUAL_POSITIONS=true
+   KILL_SWITCH=false
+
+   DELTA_TESTNET_API_KEY=your_testnet_api_key_here
+   DELTA_TESTNET_API_SECRET=your_testnet_api_secret_here
+   ```
+   - `DRY_RUN=true` runs in paper mode using `DRY_RUN_INITIAL_BALANCE` without sending orders to Delta.
+   - `ENV=mainnet` with `DRY_RUN=false` is blocked unless `ALLOW_LIVE_TRADING=true` is explicitly set.
+
+3. **Run tests**
+   ```bash
+   npm test
    ```
 
-3. **Adjust Settings:**
-   Open `config.js` to set your desired trading pair (`SYMBOL`), timeframe, and environment (`testnet` vs `mainnet`).
-
-4. **Run the Bot:**
+4. **Start the bot or run backtests**
    ```bash
-   node bot.js
+   npm start
+   npm run backtest
    ```
 
 ---
 
-## 🧠 Core Strategy & Features
+## Core Strategy (`strategy.js` & `config.js`)
 
-The foundation of this bot is a **9/21 Exponential Moving Average (EMA) Crossover**. 
-- It looks for a "Golden Cross" (Short EMA crosses above Long EMA) to Buy.
-- It looks for a "Death Cross" (Short EMA crosses below Long EMA) to Sell.
+Evaluated strictly on **closed candles** (default `15m` across `ETHUSD`, `BTCUSD`, `XAUTUSD`) so live scanning and `backtest.js` share identical logic:
 
-Because basic crossovers fail in sideways, "choppy" markets, we have added several professional-grade filters to protect your capital.
+- **Entry Triggers**
+  - **9 / 21 EMA Crossover**: Golden Cross (`buy`) and Death Cross (`sell`).
+  - **Pullback Rejection** (`USE_PULLBACK_ENTRIES: true`): Enters when price in an existing 9/21 EMA trend pulls back within `PULLBACK_ATR_TOLERANCE` (`0.25 * ATR`) of EMA9/EMA21 (counter-color candles allowed when `PULLBACK_ALLOW_COUNTER_COLOR: true`) and breaks in the trend direction (`PULLBACK_BREAK_MODE: "body"`).
+- **Momentum & Trend Filters**
+  - **Volume SMA** (`USE_VOLUME_FILTER: true`): Requires candle volume `> VOLUME_MIN_RATIO` (`0.8`) × 20-bar volume SMA.
+  - **EMA Slope** (`USE_SLOPE_FILTER: true`): Requires normalized 5-bar EMA slope beyond `±SLOPE_THRESHOLD` (`0.15 * ATR`).
+  - **RSI** (`USE_RSI_FILTER: true`, `RSI_PERIOD: 14`): Blocks longs above `70` and shorts below `30`.
+  - **200 EMA Macro Filter** (`USE_MACRO_FILTER: false` by default): Optional higher-trend filter (`EMA_MACRO_PERIOD: 200`).
 
-### 1. The Macro Trend Filter (200 EMA)
-*   **What it is:** The bot calculates the 200-period EMA to determine the "macro" (larger scale) trend of the market.
-*   **Why it was added:** A common mistake is taking a micro buy signal when the macro market is crashing. 
-*   **How it works:** The bot will absolutely refuse to execute a Buy signal if the price is below the 200 EMA. It will refuse to Sell if the price is above the 200 EMA. This ensures you are always trading *with* the momentum of the broader market.
+---
 
-### 2. The Momentum Filter (RSI)
-*   **What it is:** The Relative Strength Index (RSI) measures the speed and magnitude of recent price changes to evaluate overvalued or undervalued conditions.
-*   **Why it was added:** By the time an EMA crosses, the price has usually already surged. If you buy blindly, you risk buying the absolute top right before a pullback.
-*   **How it works:** The bot checks the RSI before entering a trade. If a Buy signal triggers but the RSI is > 70 (Overbought), it cancels the trade. If a Sell signal triggers but the RSI is < 30 (Oversold), it cancels the trade.
+## Risk Management & Exits (`risk.js` & `bot.js`)
 
-### 3. The Fakeout Filter (Volume SMA)
-*   **What it is:** A 20-period Simple Moving Average of the trading volume.
-*   **Why it was added:** EMAs can cross purely because the market is flat and time is passing, not because of actual buying pressure. These are "fakeouts".
-*   **How it works:** A crossover is only validated if the volume of the current candle is strictly higher than the average volume of the last 20 candles. If there is no volume backing the move, the bot ignores it.
+- **ATR Volatility Stop-Loss**: Initial SL placed at `ATR_MULTIPLIER * ATR` (`2.5 * ATR(14)`), and synced as a `reduce_only` stop order on Delta (`ENABLE_EXCHANGE_SL: true` when `DRY_RUN=false`).
+- **Position Sizing & Exposure Caps**:
+  - `RISK_PER_TRADE_PCT: 2%` max equity loss at SL per trade.
+  - `MAX_MARGIN_PCT: 40%` wallet cap per symbol (`MAX_EFFECTIVE_LEVERAGE: 3x`).
+  - `MAX_OPEN_POSITIONS: 2` concurrent positions across watched symbols.
+  - Rejects stale candles (`MAX_CANDLE_AGE_MULTIPLIER: 2.5`), leverage `> MAX_LEVERAGE` (`25x`), and SLs too close to liquidation (`MAX_SL_TO_MARGIN_RATIO: 0.5`).
+- **Trailing Stop (`EXIT_MODE: "trailing"`, `TRAILING_START_R: 1`)**:
+  - Moves SL to **CTC (breakeven)** when price reaches **1:1 (1R)**, then locks `+1R` at `2R`, `+2R` at `3R`, updating the exchange reduce-only stop order.
+  - Can also be switched to `"fixed"` (`FIXED_RR_RATIO: 3.0`) in `config.js`.
+- **Circuit Breakers & Kill Switch**: Halts new entries if `DAILY_LOSS_LIMIT_PCT` (`5%`), `MAX_DRAWDOWN_PCT` (`15%`), `KILL_SWITCH=true`, or a `KILL_SWITCH` file in the root directory is triggered.
 
-### 4. Dynamic Risk Management (ATR Stop Loss)
-*   **What it is:** Average True Range (ATR) is an indicator that measures the exact, real-time volatility of an asset.
-*   **Why it was added:** Fixed percentage stop losses (like 2%) are dangerous. In a wild market, 2% is too tight and you get stopped out by noise. In a quiet market, 2% is too loose and you take unnecessary losses.
-*   **How it works:** The bot calculates your Stop Loss based on volatility. By default, it sets the SL at **1.5x ATR** from your entry price. If the market is moving wildly, your stop loss automatically widens to give the trade room to breathe.
+---
 
-### 5. Automated Profit Securing (Trailing Stop)
-*   **What it is:** An active position management system that monitors your trades every 30 seconds.
-*   **Why it was added:** To ensure winning trades don't turn into losing trades, and to maximize gains during massive trends.
-*   **How it works:** Once your trade reaches a 1:2 Risk-Reward ratio, the bot instantly moves your Stop Loss to a 1:1 profit level. If the trend continues to a 1:3 ratio, it trails the Stop Loss up to 1:2, securing more profit automatically.
+## Manual Position Support (`ALLOW_MANUAL_POSITIONS`)
 
-### 6. Dynamic Position Sizing
-*   **What it is:** The ability to risk a specific percentage of your total wallet balance rather than a fixed number of contracts.
-*   **Why it was added:** As your account grows, manually changing the fixed contract size becomes tedious.
-*   **How it works:** In `config.js`, set `SIZING_MODE: "dynamic"` and `DYNAMIC_PCT: 10`. The bot will automatically check your Delta wallet balance and calculate exactly how many contracts to buy using 10% of your available funds.
+By default (`ALLOW_MANUAL_POSITIONS=true`), manual trades opened on the same Delta Exchange account coexist safely with the bot:
 
-### 7. Crash-Proof State Management
-*   **What it is:** A local database (`trade_state.json`) that records your active trades.
-*   **Why it was added:** If your computer loses power, your internet drops, or the bot crashes, it needs to remember what trades it was managing.
-*   **How it works:** Upon restarting, the bot instantly reads the state file, remembers its entry price and trailing stop loss, and seamlessly resumes managing the open position without skipping a beat.
+- **Per-Symbol Pause**: If a manual position is opened on one symbol (e.g., `XAUTUSD`), only that symbol is paused (`manualOverride: true`) so the bot will not close or overwrite its stop-loss, while other symbols continue trading normally.
+- **Exposure Protection**: Active manual positions still count toward `MAX_OPEN_POSITIONS`, and sizing uses remaining wallet `availableBalance`.
+- **Auto-Resume**: Once the manual position closes on the exchange, the bot clears `manualOverride` and resumes scanning that symbol automatically.
+- **Manual Modification Handoff**: If you manually resize or flip an open bot trade, the bot hands control of that symbol over (`manual_override_on_mismatch`) instead of halting the rest of the bot.
+- Set `ALLOW_MANUAL_POSITIONS=false` in `.env` if you prefer the strict safety behavior that halts all new entries (`unexpected_exchange_position` / `position_size_mismatch`) whenever any untracked exchange position is detected.
+
+---
+
+## Two App Modes & Control API (`BOT_MODE` + `controlServer.js`)
+
+The bot supports runtime switching between two modes without restarting:
+
+- **`signals_only` ("Telegram Signals")**: Sends rich `SIGNAL` alerts on Telegram (Symbol, Direction, Entry, rounded SL, `1:1 CTC`, and `1:2` targets) whenever a valid setup triggers, while placing **zero** new orders.
+- **`auto_trade` ("Auto Trade")**: Sends the exact same `SIGNAL` alert **and** automatically sizes, executes, and manages orders (`1:1 -> CTC` trailing SL + PnL exit alerts).
+
+When `ENABLE_CONTROL_API=true` (default on `127.0.0.1:3030`), your app can inspect and switch modes over HTTP:
+- `GET /health` — quick health & active mode check.
+- `GET /status` — current `mode`, positions, balance metrics, and last 10 detected signals.
+- `POST /mode` — switch live with JSON `{ "mode": "signals_only" }` or `{ "mode": "auto_trade" }`.
+*(Set `CONTROL_API_TOKEN` in `.env` if exposing beyond localhost; pass it via `Authorization: Bearer <token>` or `X-API-Token`.)*
+
+---
+
+## Files
+
+| File | Purpose |
+| :--- | :--- |
+| `bot.js` | Main loop, position reconciliation, `1m` trailing/SL management, order execution |
+| `controlServer.js` | Built-in HTTP control server (`GET /status`, `POST /mode`) for external apps |
+| `config.js` | Environment loading, safety interlocks, per-symbol risk & strategy settings |
+| `strategy.js` | Candle sorting/closing guard, indicators, and entry signal evaluation |
+| `risk.js` | Circuit breakers, leverage/liquidation checks, and position sizing |
+| `api.js` | Signed Delta Exchange REST v2 client with retries and balance/order helpers |
+| `state.js` | Atomic JSON state persistence (`trade_state.json` / `dry_run_state.json`) & `.bot.lock` |
+| `backtest.js` | Historical simulator using `strategy.js` with fees, slippage, and `1m` exit resolution |
+| `notifier.js` | Alert output stub (console logging) |
+| `test/*.test.js` | Automated test suite (`npm test`) |

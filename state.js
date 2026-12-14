@@ -22,7 +22,10 @@ function getDefaultSymbolState() {
         slOrderId: null,
         clientOrderId: null,
         lastProcessedCandleTime: 0,
-        notionalReserved: 0
+        notionalReserved: 0,
+        manualOverride: false,
+        manualSide: null,
+        manualSize: 0
     };
 }
 
@@ -36,6 +39,7 @@ function getDefaultState(initialBalance = 1000) {
         dailyRealizedPnl: 0,
         peakEquity: null,
         haltedReason: null,
+        botMode: null,
         dryRunBalance: initialBalance
     };
 }
@@ -73,6 +77,7 @@ function normalizeState(raw, initialBalance = 1000, defaultSymbol = "ETHUSD") {
     }
 
     merged.version = 3;
+    merged.botMode = merged.botMode === "signals_only" || merged.botMode === "auto_trade" ? merged.botMode : null;
 
     const currentDate = todayUtc();
     if (merged.tradingDate !== currentDate) {
@@ -134,7 +139,7 @@ function getSymbolState(state, symbol) {
 function countActivePositions(state, excludeSymbol = null) {
     if (!state || !state.positions) return 0;
     return Object.entries(state.positions).filter(
-        ([sym, pos]) => sym !== excludeSymbol && pos && pos.isActive
+        ([sym, pos]) => sym !== excludeSymbol && pos && (pos.isActive || pos.manualOverride)
     ).length;
 }
 

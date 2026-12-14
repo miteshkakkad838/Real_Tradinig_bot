@@ -36,7 +36,9 @@ const config = {
     // Environment & Safety Interlocks
     ENV,
     DRY_RUN,
+    BOT_MODE: String(process.env.BOT_MODE || "auto_trade").trim().toLowerCase(),
     ALLOW_LIVE_TRADING,
+    ALLOW_MANUAL_POSITIONS: String(process.env.ALLOW_MANUAL_POSITIONS || "true").trim().toLowerCase() !== "false",
     KILL_SWITCH: String(process.env.KILL_SWITCH || "").trim().toLowerCase() === "true",
     KILL_SWITCH_FILE: "KILL_SWITCH",
 
@@ -121,7 +123,19 @@ const config = {
     // Execution & Networking
     POLL_INTERVAL_MS: 30000,
     HTTP_TIMEOUT_MS: 10000,
-    GET_MAX_RETRIES: 2
+    GET_MAX_RETRIES: 2,
+
+    // Notifications (Telegram)
+    ENABLE_TELEGRAM: String(process.env.ENABLE_TELEGRAM || "true").trim().toLowerCase() !== "false",
+    TELEGRAM_BOT_TOKEN: (process.env.TELEGRAM_BOT_TOKEN || "").trim() || undefined,
+    TELEGRAM_CHAT_ID: (process.env.TELEGRAM_CHAT_ID || "").trim() || undefined,
+    TELEGRAM_TIMEOUT_MS: Number(process.env.TELEGRAM_TIMEOUT_MS || 5000),
+
+    // App Control HTTP API
+    ENABLE_CONTROL_API: String(process.env.ENABLE_CONTROL_API || "true").trim().toLowerCase() !== "false",
+    CONTROL_API_HOST: (process.env.CONTROL_API_HOST || "127.0.0.1").trim(),
+    CONTROL_API_PORT: Number(process.env.CONTROL_API_PORT || 3030),
+    CONTROL_API_TOKEN: (process.env.CONTROL_API_TOKEN || "").trim() || undefined
 };
 
 function getSymbolConfig(symbol, cfg = config) {
@@ -138,6 +152,10 @@ function validateConfig(cfg = config) {
 
     if (cfg.ENV !== "testnet" && cfg.ENV !== "mainnet") {
         errors.push(`Invalid ENV "${cfg.ENV}". Must be "testnet" or "mainnet".`);
+    }
+
+    if (cfg.BOT_MODE !== undefined && cfg.BOT_MODE !== "auto_trade" && cfg.BOT_MODE !== "signals_only") {
+        errors.push(`Invalid BOT_MODE "${cfg.BOT_MODE}". Must be "auto_trade" or "signals_only".`);
     }
 
     if (!cfg.SUPPORTED_RESOLUTIONS[cfg.TIMEFRAME]) {

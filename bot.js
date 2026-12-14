@@ -6,6 +6,7 @@ const defaultStateMgr = require("./state");
 const defaultRisk = require("./risk");
 const defaultStrategy = require("./strategy");
 const defaultNotifier = require("./notifier");
+const { createControlServer } = require("./controlServer");
 
 function createBot(deps = {}) {
     const cfg = deps.config || defaultConfig;
@@ -34,6 +35,7 @@ function createBot(deps = {}) {
     let isRunning = false;
     let isShuttingDown = false;
     let intervalHandle = null;
+    let controlApiHandle = null;
     const verifiedProducts = new Set();
 
     const productSpecs = new Map();
@@ -61,6 +63,38 @@ function createBot(deps = {}) {
             contractValue: risk.getDefaultContractValue(symbol),
             tickSize: 0.01
         };
+    }
+
+    function getBotMode(state = null) {
+        const current = state || stateMgr.loadState(stateFile, cfg.DRY_RUN_INITIAL_BALANCE, primarySymbol);
+        if (current.botMode === "signals_only" || current.botMode === "auto_trade") {
+            return current.botMode;
+        }
+        return cfg.BOT_MODE === "signals_only" ? "signals_only" : "auto_trade";
+    }
+
+    function buildSignalLevels(symbol, evalResult) {
+        const spec = getSpec(symbol);
+        const sl = risk.roundToTick(evalResult.slPrice, spec.tickSize);
+        const riskDist = Math.abs(evalResult.price - sl);
+        const ctc = risk.roundToTick(
+            evalResult.signal === "buy" ? evalResult.price + riskDist : evalResult.price - riskDist,
+            spec.tickSize
+        );
+        const rr2 = risk.roundToTick(
+            evalResult.signal === "buy" ? evalResult.price + 2 * riskDist : evalResult.price - 2 * riskDist,
+            spec.tickSize
+        );
+        return { sl, ctc, rr2 };
+    }
+
+    function readHistorySafe() {
+        try {
+            if (!fs.existsSync(historyFile)) return [];
+            return JSON.parse(fs.readFileSync(historyFile, "utf8") || "[]");
+        } catch (_) {
+            return [];
+        }
     }
 
     function logTradeEvent(event) {
@@ -140,10 +174,16 @@ function createBot(deps = {}) {
     }
 
     async function reconcileExchangePosition(symbol = primarySymbol) {
-        const state = stateMgr.loadState(stateFile, cfg.DRY_RUN_INITIAL_BALANCE, primarySymbol);
-        const symState = stateMgr.getSymbolState(state, symbol);
+        let state = stateMgr.loadState(stateFile, cfg.DRY_RUN_INITIAL_BALANCE, primarySymbol);
+        let symState = stateMgr.getSymbolState(state, symbol);
         if (cfg.DRY_RUN) return { state, symState };
 
+        const symCfg = getSymConfig(symbol);
+        const allowManual = symCfg.ALLOW_MANUAL_POSITIONS !== false;
+        if (allowManual && (state.haltedReason === "unexpected_exchange_position" || state.haltedReason === "position_size_mismatch")) {
+            state = stateMgr.updateState({ haltedReason: null }, stateFile, cfg.DRY_RUN_INITIAL_BALANCE);
+            symState = stateMgr.getSymbolState(state, symbol);
+        }
         const spec = getSpec(symbol);
         const productId = spec.id || cfg.PRODUCT_ID;
         const positions = await api.getPositions(productId, cfg);
@@ -153,7 +193,6 @@ function createBot(deps = {}) {
         const exchangeSide = rawSize > 0 ? "buy" : rawSize < 0 ? "sell" : null;
 
         if (symState.isActive && exchangeSize === 0) {
-            notifier.sendAlert(`[${symbol}] Local state was active, but exchange position is flat. Reconciling to flat.`);
             let exitPrice = null;
             let pnl = null;
             let slAlreadyFilled = false;
@@ -181,6 +220,12 @@ function createBot(deps = {}) {
                 }
             }
 
+            if (exitPrice !== null) {
+                notifier.sendAlert(`[${symbol}] Position closed externally (${symState.side.toUpperCase()} x${symState.size}) | Entry: ${symState.entryPrice} -> Exit: ${exitPrice} | PnL: $${pnl}`);
+            } else {
+                notifier.sendAlert(`[${symbol}] Local state was active, but exchange position is flat. Reconciling to flat.`);
+            }
+
             logTradeEvent({
                 type: "reconciled_external_close",
                 symbol,
@@ -194,6 +239,25 @@ function createBot(deps = {}) {
         }
 
         if (!symState.isActive && exchangeSize > 0) {
+            if (allowManual) {
+                if (!symState.manualOverride || symState.manualSide !== exchangeSide || symState.manualSize !== exchangeSize) {
+                    notifier.sendAlert(`[${symbol}] Manual ${exchangeSide.toUpperCase()} position (${exchangeSize}) detected on exchange. Pausing auto-trading on ${symbol} until closed.`);
+                    logTradeEvent({
+                        type: "manual_position_detected",
+                        symbol,
+                        exchangeSide,
+                        exchangeSize
+                    });
+                    const nextState = stateMgr.updateSymbolState(symbol, {
+                        manualOverride: true,
+                        manualSide: exchangeSide,
+                        manualSize: exchangeSize
+                    }, stateFile, cfg.DRY_RUN_INITIAL_BALANCE);
+                    return { state: nextState, symState: stateMgr.getSymbolState(nextState, symbol) };
+                }
+                return { state, symState };
+            }
+
             const msg = `[${symbol}] Unexpected open ${exchangeSide} position (${exchangeSize}) on exchange not tracked locally. Halting new entries.`;
             notifier.sendAlert(msg);
             logTradeEvent({
@@ -206,7 +270,53 @@ function createBot(deps = {}) {
             return { state: nextState, symState: stateMgr.getSymbolState(nextState, symbol) };
         }
 
+        if (!symState.isActive && symState.manualOverride && exchangeSize === 0) {
+            notifier.sendAlert(`[${symbol}] Manual position closed on exchange. Resuming auto-trading on ${symbol}.`);
+            logTradeEvent({
+                type: "manual_position_cleared",
+                symbol,
+                previousSide: symState.manualSide,
+                previousSize: symState.manualSize
+            });
+            const nextState = stateMgr.updateSymbolState(symbol, {
+                manualOverride: false,
+                manualSide: null,
+                manualSize: 0
+            }, stateFile, cfg.DRY_RUN_INITIAL_BALANCE);
+            return { state: nextState, symState: stateMgr.getSymbolState(nextState, symbol) };
+        }
+
         if (symState.isActive && (exchangeSide !== symState.side || exchangeSize !== symState.size)) {
+            if (allowManual) {
+                notifier.sendAlert(`[${symbol}] Manual position change detected (bot ${symState.side} ${symState.size} -> exchange ${exchangeSide} ${exchangeSize}). Handing ${symbol} over to manual control until closed.`);
+                logTradeEvent({
+                    type: "manual_override_on_mismatch",
+                    symbol,
+                    localSide: symState.side,
+                    localSize: symState.size,
+                    exchangeSide,
+                    exchangeSize
+                });
+                const nextState = stateMgr.updateSymbolState(symbol, {
+                    isActive: false,
+                    side: null,
+                    entryPrice: 0,
+                    initialSL: 0,
+                    currentSL: 0,
+                    size: 0,
+                    takeProfitLevel: 0,
+                    entryOrderId: null,
+                    slOrderId: null,
+                    clientOrderId: null,
+                    notionalReserved: 0,
+                    marginReserved: 0,
+                    manualOverride: true,
+                    manualSide: exchangeSide,
+                    manualSize: exchangeSize
+                }, stateFile, cfg.DRY_RUN_INITIAL_BALANCE);
+                return { state: nextState, symState: stateMgr.getSymbolState(nextState, symbol) };
+            }
+
             const msg = `[${symbol}] Position mismatch: local ${symState.side} ${symState.size} vs exchange ${exchangeSide} ${exchangeSize}. Halting new entries.`;
             notifier.sendAlert(msg);
             logTradeEvent({
@@ -266,6 +376,7 @@ function createBot(deps = {}) {
             size: symState.size,
             pnl: Number(pnl.toFixed(4))
         });
+        notifier.sendAlert(`[${symbol}] Closed ${symState.side.toUpperCase()} x${symState.size} (${reasonType}) | Entry: ${symState.entryPrice} -> Exit: ${actualExitPrice} | PnL: $${pnl.toFixed(4)}`);
 
         return { actualExitPrice, pnl };
     }
@@ -360,6 +471,9 @@ function createBot(deps = {}) {
 
     async function executeTrade(side, price, slPrice, signalName, candleTime, symbol = primarySymbol) {
         let state = stateMgr.loadState(stateFile, cfg.DRY_RUN_INITIAL_BALANCE, primarySymbol);
+        if (getBotMode(state) === "signals_only") {
+            return false;
+        }
         const symCfg = getSymConfig(symbol);
         const spec = getSpec(symbol);
         const productId = spec.id || cfg.PRODUCT_ID;
@@ -532,6 +646,7 @@ function createBot(deps = {}) {
                 marginUsd: decision.marginUsd,
                 marginPctUsed: decision.marginPctUsed
             });
+            notifier.sendAlert(`[${symbol}] Opened ${side.toUpperCase()} x${decision.size} @ ${fillPrice} | SL: ${decision.slPrice} | Margin: $${decision.marginUsd} (${decision.marginPctUsed}%) | Signal: ${signalName}`);
             return true;
         } catch (err) {
             notifier.sendAlert(`[${symbol}] Failed to place ${side} order: ${err.message}`);
@@ -602,7 +717,35 @@ function createBot(deps = {}) {
         }
 
         const latestState = stateMgr.loadState(stateFile, cfg.DRY_RUN_INITIAL_BALANCE, primarySymbol);
+        const activeMode = getBotMode(latestState);
+        const levels = buildSignalLevels(symbol, evalResult);
+        logTradeEvent({
+            type: "signal_detected",
+            symbol,
+            side: evalResult.signal,
+            signal: evalResult.signalName,
+            mode: activeMode,
+            price: evalResult.price,
+            sl: levels.sl,
+            ctc: levels.ctc,
+            rr2: levels.rr2,
+            candleTime: evalResult.candleTime
+        });
+        notifier.sendAlert(
+            `SIGNAL [${symbol} ${symCfg.TIMEFRAME}] ${evalResult.signal.toUpperCase()} (${evalResult.signalName}) | ` +
+            `Entry: ${evalResult.price} | SL: ${levels.sl} | 1:1 CTC: ${levels.ctc} | 1:2: ${levels.rr2}`
+        );
+
+        if (activeMode === "signals_only") {
+            console.log(`[${symbol}] Mode=signals_only: Telegram signal sent without placing order.`);
+            return;
+        }
+
         const activeSymState = stateMgr.getSymbolState(latestState, symbol);
+        if (activeSymState.manualOverride) {
+            console.log(`[${symbol}] Manual ${String(activeSymState.manualSide || "").toUpperCase()} position active (x${activeSymState.manualSize}); skipping auto ${evalResult.signal.toUpperCase()} entry.`);
+            return;
+        }
         if (activeSymState.isActive && activeSymState.side === evalResult.signal) {
             console.log(`[${symbol}] Already in a ${evalResult.signal.toUpperCase()} position, ignoring.`);
             return;
@@ -678,35 +821,100 @@ function createBot(deps = {}) {
         }
     }
 
+    function getStatus() {
+        const st = stateMgr.loadState(stateFile, cfg.DRY_RUN_INITIAL_BALANCE, primarySymbol);
+        const history = readHistorySafe();
+        const recentSignals = history
+            .filter(e => e && e.type === "signal_detected")
+            .slice(-10)
+            .reverse();
+        const positions = {};
+        for (const sym of symbols) {
+            positions[sym] = stateMgr.getSymbolState(st, sym);
+        }
+        return {
+            mode: getBotMode(st),
+            env: cfg.ENV,
+            dryRun: Boolean(cfg.DRY_RUN),
+            timeframe: cfg.TIMEFRAME,
+            symbols,
+            haltedReason: st.haltedReason || null,
+            dailyRealizedPnl: st.dailyRealizedPnl || 0,
+            peakEquity: st.peakEquity ?? null,
+            positions,
+            recentSignals
+        };
+    }
+
+    function setMode(nextMode) {
+        const normalized = String(nextMode || "").trim().toLowerCase();
+        if (normalized !== "signals_only" && normalized !== "auto_trade") {
+            throw new Error(`Invalid mode "${nextMode}". Must be "signals_only" or "auto_trade".`);
+        }
+        const prevMode = getBotMode();
+        stateMgr.updateState({ botMode: normalized }, stateFile, cfg.DRY_RUN_INITIAL_BALANCE);
+        if (prevMode !== normalized) {
+            logTradeEvent({ type: "mode_changed", from: prevMode, to: normalized });
+            const label = normalized === "signals_only"
+                ? "Telegram Signals ONLY (no auto orders)"
+                : "Auto Trade + Telegram Signals";
+            notifier.sendAlert(`Bot mode switched to: ${label}`);
+        }
+        return getStatus();
+    }
+
+    async function stop() {
+        if (isShuttingDown) return;
+        isShuttingDown = true;
+        if (intervalHandle) clearInterval(intervalHandle);
+        if (controlApiHandle) {
+            await controlApiHandle.stop();
+            controlApiHandle = null;
+        }
+        stateMgr.releaseLock();
+    }
+
     async function start() {
         await init();
         stateMgr.acquireLock();
 
-        const shutdown = () => {
+        const shutdown = async () => {
             if (isShuttingDown) return;
-            isShuttingDown = true;
             console.log("Shutting down bot gracefully...");
-            if (intervalHandle) clearInterval(intervalHandle);
-            stateMgr.releaseLock();
+            await stop();
             process.exit(0);
         };
 
         process.on("SIGINT", shutdown);
         process.on("SIGTERM", shutdown);
 
-        console.log(`Starting Delta Exchange Trading Bot [ENV=${cfg.ENV}, DRY_RUN=${cfg.DRY_RUN}, SYMBOLS=${symbols.join(",")}, TIMEFRAME=${cfg.TIMEFRAME}]`);
+        const st = stateMgr.loadState(stateFile, cfg.DRY_RUN_INITIAL_BALANCE, primarySymbol);
+        const startMode = getBotMode(st);
+        console.log(`Starting Delta Exchange Trading Bot [ENV=${cfg.ENV}, DRY_RUN=${cfg.DRY_RUN}, MODE=${startMode}, SYMBOLS=${symbols.join(",")}, TIMEFRAME=${cfg.TIMEFRAME}]`);
         for (const sym of symbols) {
             const sc = getSymConfig(sym);
             const sp = getSpec(sym);
             console.log(`  - ${sym} (ID=${sp.id}, Contract=${sp.contractValue}, Tick=${sp.tickSize}) | MaxMargin: ${sc.MAX_MARGIN_PCT}% | Risk/Trade: ${sc.RISK_PER_TRADE_PCT}%`);
         }
+        let startupBal = null;
         try {
-            const st = stateMgr.loadState(stateFile, cfg.DRY_RUN_INITIAL_BALANCE, primarySymbol);
             const { availableBalance: bal } = await getWalletSnapshot(st);
-            console.log(`Available Balance (${cfg.DRY_RUN ? "Simulated" : "Demo/Live"}): $${Number(bal).toFixed(2)} | Max Concurrent Positions: ${cfg.MAX_OPEN_POSITIONS}`);
+            startupBal = Number(bal).toFixed(2);
+            console.log(`Available Balance (${cfg.DRY_RUN ? "Simulated" : "Demo/Live"}): $${startupBal} | Max Concurrent Positions: ${cfg.MAX_OPEN_POSITIONS}`);
         } catch (err) {
             console.warn(`Could not fetch initial balance: ${err.message}`);
         }
+        if (cfg.ENABLE_CONTROL_API !== false && Number.isInteger(cfg.CONTROL_API_PORT) && cfg.CONTROL_API_PORT > 0) {
+            controlApiHandle = createControlServer({
+                bot: { getStatus, setMode },
+                host: cfg.CONTROL_API_HOST || "127.0.0.1",
+                port: cfg.CONTROL_API_PORT,
+                token: cfg.CONTROL_API_TOKEN
+            });
+            const bound = await controlApiHandle.start();
+            console.log(`Control API listening on http://${bound.host}:${bound.port} (GET /status, POST /mode)`);
+        }
+        notifier.sendAlert(`Bot started [ENV=${cfg.ENV}, DRY_RUN=${cfg.DRY_RUN}, MODE=${startMode}, SYMBOLS=${symbols.join(",")}, TF=${cfg.TIMEFRAME}]${startupBal !== null ? ` | Balance: $${startupBal}` : ""}`);
         intervalHandle = setInterval(runTick, cfg.POLL_INTERVAL_MS);
         await runTick();
     }
@@ -714,12 +922,15 @@ function createBot(deps = {}) {
     return {
         init,
         start,
+        stop,
         runTick,
         manageOpenPositions,
         checkEntrySignals,
         executeTrade,
         closeActivePosition,
         reconcileExchangePosition,
+        getStatus,
+        setMode,
         setProductSpec: (spec, symbol = primarySymbol) => {
             productSpecs.set(symbol, { ...getSpec(symbol), ...spec, symbol });
             verifiedProducts.add(symbol);

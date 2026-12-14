@@ -12,6 +12,9 @@
   "clientOrderId": null,
   "lastProcessedCandleTime": 1796209200,
   "notionalReserved": 0,
+  "manualOverride": false,
+  "manualSide": null,
+  "manualSize": 0,
   "positions": {
     "XAUTUSD": {
       "isActive": false,
@@ -24,8 +27,12 @@
       "entryOrderId": null,
       "slOrderId": null,
       "clientOrderId": null,
-      "lastProcessedCandleTime": 1797075000,
-      "notionalReserved": 0
+      "lastProcessedCandleTime": 1797249600,
+      "notionalReserved": 0,
+      "manualOverride": true,
+      "manualSide": "sell",
+      "manualSize": 80,
+      "marginReserved": 31.4833
     },
     "ETHUSD": {
       "isActive": false,
@@ -38,8 +45,12 @@
       "entryOrderId": null,
       "slOrderId": null,
       "clientOrderId": null,
-      "lastProcessedCandleTime": 1797075000,
-      "notionalReserved": 0
+      "lastProcessedCandleTime": 1797249600,
+      "notionalReserved": 0,
+      "manualOverride": false,
+      "manualSide": null,
+      "manualSize": 0,
+      "marginReserved": 19.086
     },
     "BTCUSD": {
       "isActive": false,
@@ -52,13 +63,17 @@
       "entryOrderId": null,
       "slOrderId": null,
       "clientOrderId": null,
-      "lastProcessedCandleTime": 1797075000,
-      "notionalReserved": 0
+      "lastProcessedCandleTime": 1797249600,
+      "notionalReserved": 0,
+      "manualOverride": false,
+      "manualSide": null,
+      "manualSize": 0,
+      "marginReserved": 18.7852
     }
   },
-  "tradingDate": "2026-12-12",
-  "dailyStartBalance": null,
-  "dailyRealizedPnl": 0,
+  "tradingDate": "2026-12-14",
+  "dailyStartBalance": 105.3133950478,
+  "dailyRealizedPnl": -1.1419999999999868,
   "peakEquity": 112.634390434,
   "haltedReason": null,
   "dryRunBalance": 1000
